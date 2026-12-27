@@ -4,7 +4,7 @@ A 3D dog kart racer that runs in the browser, made for phones.
 
 **Play:** https://fitzgerald21.github.io/Bark-Kart-Racers/
 
-Eight dogs, seven AI rivals, three laps, and three maps: Biscuit Bay, Counter Attack and Sweet Dreams.
+Eight dogs, seven AI rivals, three laps, and four maps: Biscuit Bay, Counter Attack, Sweet Dreams and Golden Isle.
 
 ## Controls
 
@@ -36,6 +36,7 @@ python3 -m http.server   # then open http://localhost:8000
 | `06-fx.js`, `07-items.js` | Particles, pickups and their odds |
 | `08-race.js` | Driving, rivals, difficulty and race rules |
 | `08k-kitchen.js`, `08n-dream.js` | Counter Attack and Sweet Dreams |
+| `08p-isle.js` | Golden Isle (spoilers: play it first) |
 | `09-audio.js` | Music and sound effects |
 | `10-main.js`, `11-ui.js` | Game loop, cameras, input and interface |
 

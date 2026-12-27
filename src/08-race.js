@@ -57,7 +57,7 @@ function stepKart(k, dt, inp) {
   }
   if (k.fly) { // shot through the air along the map's own flight path
     const c = k.fly; k.flyS += c.v * dt; k.steer = damp(k.steer, clamp(inp.steer, -1, 1), 8, dt); const pp = trackPoint(k.flyS); k.flyL = clamp(k.flyL + k.steer * 8 * dt, -pp.hw * .5, pp.hw * .5); const q = trackPoint(k.flyS, k.flyL); k.vy = (q.y - k.y) / dt; Object.assign(k, { x: q.x, y: q.y, z: q.z, yaw: k.yaw + wrapPi(q.yaw - k.yaw) * (1 - Math.exp(-6 * dt)), idx: q.i, speed: c.v, ground: false, drift: 0, yr: 0 }); k.vdir = q.yaw; project(MAIN, k.x, k.z, k.idx, k.pr); setProgress(k); k.gy = -140; k.inv = .8;
-    if (k.flyS >= c.s1) { k.fly = null; k.yaw = k.vdir = q.yaw; k.vy = -4; k.speed = c.v * .92; k.boost = 1; k.boostP = 1; k.tricked = false; } return; }
+    if (k.flyS >= c.s1) { k.fly = null; k.yaw = k.vdir = q.yaw; k.vy = -4; k.speed = c.out || c.v * .92; k.boost = 1; k.boostP = 1; k.tricked = false; } return; }
   if (k.mail > 0) { // the mail truck drives itself
     k.mail -= dt; const c = MAIN.S[mod(Math.floor(k.s / MAIN.ds), MAIN.N)], v = k.top * cls.speed * 1.52; k.speed = damp(k.speed, v, 4, dt); const s = k.s + k.speed * dt, i = mod(Math.floor(s / MAIN.ds), MAIN.N); if (k.path !== MAIN) { k.path = MAIN; k.idx = i; k.lat = 0; } const l = damp(k.lat, LINE[i] * .7, 2.4, dt), q = trackPoint(s, l); Object.assign(k, { x: q.x, z: q.z, idx: q.i, yaw: k.yaw + wrapPi(q.yaw - k.yaw) * (1 - Math.exp(-9 * dt)), drift: 0, yr: 0, ground: true, inv: .4 }); k.vdir = k.yaw; k.y = damp(k.y, q.y + rampY(MAIN, mod(s, MAIN.len)) * .6 + (TRK.dyn ? TRK.dyn(mod(s, MAIN.len), l) : 0), 16, dt); project(MAIN, k.x, k.z, k.idx, k.pr); setProgress(k); k.gy = k.y; if (!c.noSafe) k.safe = k.s;
     if (k.mail <= 0) { let bad = false; for (let j = 0; j < 22; j++) if (MAIN.at(k.idx + j).noSafe) bad = true; if (bad && !k.done) k.mail = .1; else { k.mail = 0; k.inv = 1.6; giveBoost(k, 1); if (near(k.x, k.z)) burst(k.x, k.y + 1.5, k.z, 18, 8, [PC.white, PC.sky], { type: 5, life: 1, s0: .6 }); } } return; }
@@ -103,7 +103,7 @@ function stepKart(k, dt, inp) {
   // ── height
   let gy = groundAt(k.path, pr, k.x, k.z); if (DIVE && k.path === MAIN && pr.gapL && gy < -20) { const d = project(DIVE, k.x, k.z, nearestOn(DIVE, k.x, k.z), k.prD); if (Math.abs(d.lat) < d.hw + .8) gy = Math.max(gy, groundAt(DIVE, d, k.x, k.z)); }
   if (k.path === DIVE && gy < -20 || (k.path === DIVE && Math.abs(pr.lat) > pr.hw)) { const g = mod(Math.round(lerp(DIVE.from, DIVE.to, pr.s / DIVE.len) / MAIN.ds), MAIN.N), d = project(MAIN, k.x, k.z, g, k.prD); if (Math.abs(d.lat) < d.hw + 6) gy = Math.max(gy, groundAt(MAIN, d, k.x, k.z)); }
-  if (TER && gy < -20 && Math.abs(k.x) < 370) gy = Math.max(gy, terrainY(k.x, k.z));
+  if (TER && gy < -20 && Math.abs(k.x) < TER.size / 2 - 10) { const ty = terrainY(k.x, k.z); if (ty < k.y + 2.5) gy = Math.max(gy, ty); }
   k.gy = gy; const onRamp = Math.abs(pr.lat) < pr.hw && rampY(k.path, pr.s) > 1.4; if (onRamp) k.rampT = .22;
   if (k.ground) { const drop = k.y - gy; if (drop > .75 || (k.wasRamp && !onRamp && drop > .3)) { k.ground = false; k.vy = clamp(k.vyG || 0, -8, 24); k.bigAir = k.wasRamp || drop > 1.5; k.air = 0; k.vdir = k.yaw; } else { k.vyG = lerp(k.vyG || 0, clamp((gy - k.y) / dt, -30, 30), .5); k.y = gy; } }
   if (!k.ground) { k.air += dt; k.vy -= GRAV * (TRK.grav || 1) * dt; k.y += k.vy * dt; if (k.y <= gy && k.y > gy - 3.2) { const hard = -k.vy; k.y = gy; k.ground = true; k.vyG = 0; k.sq = clamp(hard * .018, .05, .3);
