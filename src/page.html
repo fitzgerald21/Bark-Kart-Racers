@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bark Kart Racers</title>
+<meta name="claude:search" content="Bark Kart Racers is a 3D kart racing game for phones, in the spirit of 1990s console kart racers. Pick one of eight dogs, led by a corgi, and race seven AI rivals over three laps on one of three maps: a sunny seaside island, a giant kitchen with an angry cat, or a floating dream that turns into a nightmare. Drift for boosts, grab floating dog treats for power-ups, and steer by touch, tilt, keyboard or gamepad. Bright cartoon look with ink outlines.">
+<meta name="theme-color" content="#16264f">
+<style>
+/*FONTS*/
+:root{--navy:#16264f;--bone:#fff6e2;--red:#e8352c;--redd:#a81d18;--sun:#ffd34a;--sky:#3e97dc;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#8fd6f2;color:var(--navy);font:600 16px/1.35 Kanit,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility .22s;padding:calc(14px + var(--sat)) calc(18px + var(--sar)) calc(16px + var(--sab)) calc(18px + var(--sal))}
+.screen.on{opacity:1;visibility:visible;pointer-events:auto}
+.big{display:block;background:var(--red);color:var(--bone);font:400 26px/1 Chango,sans-serif;padding:18px 34px 20px;border-radius:22px;border:4px solid var(--navy);box-shadow:inset 0 -7px 0 var(--redd),0 5px 0 var(--navy);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(4px);box-shadow:inset 0 -4px 0 var(--redd),0 1px 0 var(--navy)}
+.mid{background:var(--bone);border:3px solid var(--navy);border-radius:16px;padding:10px 18px;min-height:46px;box-shadow:0 4px 0 var(--navy);white-space:nowrap}.mid:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+.seg{display:flex;background:var(--navy);border-radius:16px;padding:4px;gap:4px}.seg button{flex:1;min-height:44px;color:#c9d5f3;border-radius:12px;padding:6px 10px;white-space:nowrap}.seg [aria-pressed=true]{background:var(--sun);color:var(--navy)}
+.sheet{background:var(--bone);border:4px solid var(--navy);border-radius:26px;box-shadow:0 7px 0 var(--navy)}
+h2{font:400 27px/1.05 Chango,sans-serif;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important}}
+</style></head><body data-screen="load">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#fffaf0"/><stop offset=".52" stop-color="#e9dcc6"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#ffc62e"/><stop offset=".52" stop-color="#f59a1b"/></linearGradient><pattern id="ck" width="28" height="28" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h28v28H0z"/><path fill="#16264f" d="M0 0h14v14H0zM14 14h14v14H14z"/></pattern></defs></svg>
+<canvas id="gl"></canvas>
+<style>
+#load{background:linear-gradient(#2d8be0,#9fe0f5);display:grid;place-items:center;align-content:center;gap:26px}
+.logo{display:block;width:min(560px,88vw,120vh);height:auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(22,38,79,.28))}
+.track{width:min(300px,70vw);height:18px;border:4px solid var(--navy);border-radius:12px;background:var(--bone);overflow:hidden}#bar{height:100%;width:3%;background:var(--red);transition:width .2s}
+#load p{margin:0;max-width:300px;text-align:center}
+</style>
+<section class="screen on" id="load">
+<svg class="logo" viewBox="0 0 640 300" role="img" aria-label="Bark Kart Racers"><g id="logo"></g></svg>
+<div class="track"><div id="bar"></div></div><p id="loadmsg">Letting the dogs out</p>
+</section>
+<style>
+#title{display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+#title .logo{margin-top:min(5vh,40px)}.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#title .cta{display:grid;gap:16px;justify-items:center;margin-bottom:min(4vh,30px)}#title .big{font-size:32px;padding:20px 58px 23px}
+#title claude-share{position:absolute;top:calc(10px + var(--sat));right:calc(10px + var(--sar));--claude-color:#16264f}
+@media (max-height:480px){#title .logo{width:min(420px,60vw)}#title .cta{grid-template-columns:auto auto;align-items:center}}
+</style>
+<section class="screen" id="title"><claude-share></claude-share><svg class="logo" viewBox="0 0 640 300" role="img" aria-label="Bark Kart Racers"><use href="#logo"/></svg>
+<div class="cta"><button class="big" id="bplay">Race</button><div class="row"><button class="mid" id="bhelp">How to play</button><button class="mid" id="bopts">Settings</button><button class="mid" id="bfull" hidden>Full screen</button></div></div></section>
+<style>
+#pick{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:calc(12px + var(--sab))}
+#pback{position:absolute;top:calc(12px + var(--sat));left:calc(14px + var(--sal))}
+#pick .sheet{padding:14px 16px 16px;display:grid;gap:12px;width:100%;max-width:470px;margin:0 auto}
+#who{display:grid;grid-template-columns:1fr 1.05fr;gap:4px 16px;align-items:start}#dname{font:400 30px/1 Chango,sans-serif}#dbreed{color:#a3271f}#dline{grid-column:1/-1;font-size:15px}
+#stats div{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:8px;font-size:14px;line-height:1.3}#stats i{height:9px;background:#e6d6b6;border-radius:5px;overflow:hidden}#stats u{display:block;height:100%;background:var(--sky);border-radius:5px;transition:width .25s}
+#dogs{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}#dogs button{aspect-ratio:1;border-radius:13px;background:color-mix(in srgb,var(--c) 45%,#fff);border:3px solid transparent;overflow:hidden}#dogs img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}#dogs [aria-pressed=true]{border-color:var(--navy);background:var(--c);transform:scale(1.1)}
+#pick .go{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}#best{font-size:14px;line-height:1.25}#bgo{font-size:23px;padding:14px 26px 17px;white-space:nowrap}
+.tiltnote{font-size:13px;line-height:1.3;margin:0}.tiltnote:empty{display:none}
+@media (orientation:landscape){#pick{align-items:flex-end;justify-content:center}#pick .sheet{width:min(430px,52vw);margin:0;gap:9px;padding:12px 14px 14px}}
+@media (max-height:400px){#dline{display:none}#pick .sheet{gap:7px}.seg button{min-height:38px}}
+@media (max-width:430px){#dogs{grid-template-columns:repeat(4,1fr)}#dogs button{aspect-ratio:1.55}}
+</style>
+<section class="screen" id="pick"><button class="mid" id="pback">Back</button>
+<div class="sheet"><div id="who"><div><div id="dname"></div><div id="dbreed"></div></div><div id="stats"></div><div id="dline"></div></div><div id="dogs"></div><div class="seg" id="cls" role="group" aria-label="Difficulty"></div>
+<div class="seg" role="group" aria-label="Steering"><button data-steer="touch">Touch steering</button><button data-steer="tilt">Tilt steering</button></div><p class="tiltnote"></p>
+<div class="go"><span id="best"></span><button class="big" id="bgo">Pick a map</button></div></div></section>
+<style>
+#maps{display:grid;place-items:center;background:rgba(22,38,79,.42)}#maps .sheet{width:min(470px,100%);max-height:100%;overflow:auto;padding:16px;display:grid;gap:12px;touch-action:pan-y}#mapcards{display:grid;gap:10px}
+#mapcards button{display:grid;grid-template-columns:42% 1fr;text-align:left;border-radius:18px;overflow:hidden;background:#efe0c0;border:4px solid transparent}#mapcards button[aria-pressed=true]{border-color:var(--navy);background:var(--sun)}#mapcards img{width:100%;height:100%;min-height:112px;object-fit:cover;display:block}#mapcards span{padding:9px 12px;display:flex;flex-direction:column;gap:4px;justify-content:center}#mapcards b{font:400 19px/1.05 Chango,sans-serif}#mapcards em{font-style:normal;font-size:14px;line-height:1.25}#mapcards i{font-style:normal;font-size:14px;color:#1f6b3f}#mapcards .p2{color:#9a4a00}#mapcards .p3{color:#a81d18}#mapcards u{text-decoration:none;color:var(--navy)}
+#maps .go{display:grid;grid-template-columns:auto 1fr;gap:12px}#maps .big{font-size:23px;padding:14px 20px 17px}
+@media (orientation:landscape){#maps .sheet{width:min(780px,100%)}#mapcards{grid-template-columns:repeat(3,minmax(0,1fr))}#mapcards button{grid-template-columns:1fr;grid-template-rows:auto 1fr}#mapcards img{min-height:0;height:min(27vh,130px)}#mapcards b{font-size:17px}#mapcards em{font-size:13px}}
+</style>
+<section class="screen" id="maps"><div class="sheet scroll"><div id="mapcards"></div><div class="go"><button class="mid" id="mback">Back</button><button class="big" id="mgo">Start race</button></div></div></section>
+<style>
+#intro{display:grid;align-content:end;justify-items:center;text-align:center;color:var(--bone)}#intro h1{font:400 clamp(38px,10vw,72px)/1 Chango,sans-serif;margin:0;-webkit-text-stroke:10px var(--navy);paint-order:stroke fill}#intro p{margin:6px 0 24px;background:var(--navy);padding:4px 16px;border-radius:12px}
+</style>
+<section class="screen" id="intro"><h1 id="mapname">Biscuit Bay</h1><p>3 laps. Tap to skip.</p></section>
+<style>
+#hud{pointer-events:none;touch-action:none}#hud.on button{pointer-events:auto}#hud button,#pad{touch-action:none}
+.ink{color:var(--bone);-webkit-text-stroke:6px var(--navy);paint-order:stroke fill;font-style:italic;font-weight:800}
+#tl{position:absolute;left:calc(12px + var(--sal));top:calc(10px + var(--sat));display:flex;gap:10px;align-items:center}#bpause{width:46px;height:46px;border-radius:14px;background:var(--navy);display:grid;place-items:center}
+#laps{line-height:1.05}#lap{font-size:27px}#time{font-size:18px;font-variant-numeric:tabular-nums;-webkit-text-stroke-width:5px}
+#map{position:absolute;right:calc(4px + var(--sar));top:calc(4px + var(--sat));width:124px;height:124px}
+#pos{position:absolute;left:calc(16px + var(--sal));top:calc(66px + var(--sat));font:italic 800 82px/1 Kanit,sans-serif;-webkit-text-stroke:12px var(--navy);paint-order:stroke fill;color:var(--bone)}#pos small{font-size:.42em;vertical-align:.92em;margin-left:2px}#pos[data-p="1"]{color:var(--sun)}#pos[data-p="2"]{color:#dbe7f5}#pos[data-p="3"]{color:#ffb27a}#pos.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.28) rotate(-4deg)}}
+#pad{position:absolute;left:0;bottom:0;width:52%;height:52%;pointer-events:none}#hud.on #pad{pointer-events:auto}#base{position:absolute;left:calc(104px + var(--sal));top:calc(100% - 104px - var(--sab));width:148px;height:64px;transform:translate(-50%,-50%);border-radius:34px;background:rgba(22,38,79,.42);border:3px solid rgba(255,246,226,.75)}#base::before,#base::after{content:"";position:absolute;top:50%;width:11px;height:11px;border:solid var(--bone);border-width:4px 0 0 4px;border-radius:2px}#base::before{left:14px;transform:translateY(-50%) rotate(-45deg)}#base::after{right:14px;transform:translateY(-50%) rotate(135deg)}
+#knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:0;border-radius:50%;background:var(--bone);border:4px solid var(--navy);transform:translate(-50%,-50%);z-index:1}#knob svg{width:100%;height:100%;display:block}
+#arrows{display:none;position:absolute;left:calc(14px + var(--sal));bottom:calc(26px + var(--sab));gap:12px}.rnd{border-radius:50%;background:rgba(22,38,79,.55);border:4px solid var(--bone);color:var(--bone);display:grid;place-items:center}#arrows .rnd{width:86px;height:86px}
+.arrows #pad,.tilt #pad{display:none}.arrows #arrows{display:flex}#tiltbar{display:none;position:absolute;left:50%;bottom:calc(14px + var(--sab));width:124px;height:14px;margin-left:-62px;border-radius:8px;background:rgba(22,38,79,.5);border:2px solid var(--bone)}.tilt #tiltbar{display:block}#tiltdot{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--sun);border:3px solid var(--navy)}
+#drift{position:absolute;right:calc(18px + var(--sar));bottom:calc(24px + var(--sab));width:116px;height:116px;background:var(--red);border-color:var(--bone);box-shadow:0 0 0 4px var(--navy);font:italic 800 23px/1 Kanit,sans-serif;transition:transform .06s,background .12s}#drift.down{transform:scale(.92)}#drift[data-l="1"]{background:#1f86ff}#drift[data-l="2"]{background:#ff7a14}#drift[data-l="3"]{background:#a93cff}
+#brake{position:absolute;right:calc(146px + var(--sar));bottom:calc(20px + var(--sab));width:62px;height:62px;font-size:14px}.tilt #brake{right:auto;left:calc(20px + var(--sal));width:86px;height:86px;font-size:17px;bottom:calc(30px + var(--sab))}#brake.down,#arrows .down{background:var(--navy)}
+#item{position:absolute;right:calc(22px + var(--sar));bottom:calc(158px + var(--sab));width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#24407f 0 52%,#e8352c 54% 100%);border:4px solid var(--navy);box-shadow:0 5px 0 var(--navy);transition:transform .1s}#item.has{background:radial-gradient(circle at 50% 42%,#fff1b8 0 52%,#e8352c 54% 100%);animation:ready 1s infinite}#item.down{transform:scale(.9)}@keyframes ready{50%{box-shadow:0 5px 0 var(--navy),0 0 0 7px rgba(255,211,74,.75)}}#item img{position:absolute;left:12%;top:4%;width:76%;height:76%;object-fit:contain;pointer-events:none}#itempaw{position:absolute;left:22%;top:14%;width:56%}.has #itempaw,.rolling #itempaw{display:none}#item.rolling img{animation:roll .13s infinite}@keyframes roll{from{transform:translateY(-14%)}to{transform:translateY(12%)}}#itemn{position:absolute;right:-2px;bottom:-4px;font-size:32px}#itemname{position:absolute;right:0;bottom:100%;margin-bottom:6px;font-size:16px;white-space:nowrap;-webkit-text-stroke-width:5px;text-align:right}
+#toast,#banner,#count,#wrong,#warn,#hint{position:absolute;left:50%;text-align:center;pointer-events:none;opacity:0;white-space:nowrap}
+#toast{top:27%;font-size:27px;transform:translate(-50%,0)}#toast.go{animation:toast 1.7s both}@keyframes toast{0%{opacity:0;transform:translate(-50%,18px) scale(.8)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+#banner{top:33%;font:400 clamp(36px,10vw,68px)/1 Chango,sans-serif;-webkit-text-stroke-width:12px;color:var(--sun)}#banner.go{animation:ban 2.3s both}@keyframes ban{0%{opacity:0;transform:translate(-160%,0) skewX(-14deg)}16%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(70%,0) skewX(-14deg)}}
+#count{top:28%;font:400 130px/1 Chango,sans-serif;-webkit-text-stroke-width:18px;color:var(--sun)}#count.green{color:#a9ec4b;font-size:104px}#count.go{animation:cnt .8s both}@keyframes cnt{0%{opacity:0;transform:translate(-50%,0) scale(2.1)}25%,65%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0) scale(.7)}}
+#wrong,#warn{top:21%;transform:translateX(-50%);background:var(--red);color:var(--bone);border:4px solid var(--navy);border-radius:16px;padding:6px 20px;font-size:21px}#warn{top:auto;bottom:38%;background:#ff8a2a}#wrong.on,#warn.on{opacity:1;animation:bl .5s infinite alternate}@keyframes bl{to{transform:translateX(-50%) scale(1.07)}}
+#hint{bottom:36%;transform:translateX(-50%);background:var(--navy);color:var(--bone);border-radius:14px;padding:6px 16px;font-size:15px;transition:opacity .2s}#hint.on{opacity:1}
+#mud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s}.muddy #mud{opacity:.96;transition:opacity .08s}#mud svg{position:absolute;transform:translate(-50%,-50%);animation:spl .22s both}@keyframes spl{from{transform:translate(-50%,-50%) scale(0)}}
+.gassed #hud::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(150,200,30,.05),rgba(110,160,20,.6));pointer-events:none}.fin #tl,.fin #pad,.fin #drift,.fin #brake,.fin #item,.fin #arrows,.fin #tiltbar,.fin #map{opacity:0;pointer-events:none!important}[data-screen=results] :is(#pos,#banner,#toast){display:none}
+@media (orientation:landscape){#map{width:118px;height:118px}#item{right:calc(152px + var(--sar));bottom:calc(30px + var(--sab));width:92px;height:92px}#brake{right:calc(34px + var(--sar));bottom:calc(158px + var(--sab));width:58px;height:58px}#pad{height:70%;width:46%}#toast{top:20%}#banner{top:26%}#count{top:18%}#hint,#warn{bottom:26%}#itemname{right:50%;transform:translateX(50%)}#pos{font-size:72px}}
+@media (pointer:fine){#hint .t{display:none}}@media (pointer:coarse){#hint .k{display:none}}
+</style>
+<div id="mud"></div>
+<section class="screen" id="hud"><div id="pad"><div id="base"><div id="knob"><svg viewBox="0 0 60 60" fill="#16264f"><ellipse cx="30" cy="37" rx="10.500" ry="8.500"/><ellipse cx="16.500" cy="27" rx="4" ry="5.500" transform="rotate(-24 16.500 27)"/><ellipse cx="25" cy="19.500" rx="4.200" ry="6"/><ellipse cx="35" cy="19.500" rx="4.200" ry="6"/><ellipse cx="43.500" cy="27" rx="4" ry="5.500" transform="rotate(24 43.500 27)"/></svg></div></div></div>
+<div id="tl"><button id="bpause" aria-label="Pause"><svg width="22" height="22" viewBox="0 0 22 22" fill="#fff6e2"><rect x="4" y="3" width="5" height="16" rx="2"/><rect x="13" y="3" width="5" height="16" rx="2"/></svg></button><div id="laps"><div class="ink" id="lap">1/3</div><div class="ink" id="time">0:00.00</div></div></div>
+<canvas id="map" width="220" height="220"></canvas><div id="pos" aria-live="off"></div>
+<div id="arrows"><button class="rnd" id="aL" aria-label="Steer left"><svg width="40" height="40" viewBox="0 0 40 40" fill="currentColor"><path d="M28 6v28L7 20z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button><button class="rnd" id="aR" aria-label="Steer right"><svg width="40" height="40" viewBox="0 0 40 40" fill="currentColor"><path d="M12 6v28l21-14z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg></button></div><div id="tiltbar"><div id="tiltdot"></div></div>
+<button class="rnd" id="brake">Brake</button><button id="item" aria-label="Use treat"><svg id="itempaw" viewBox="0 0 60 60" fill="#4c69ad"><ellipse cx="30" cy="37" rx="10" ry="8.500"/><ellipse cx="16.500" cy="27" rx="4" ry="5.500"/><ellipse cx="25" cy="19.500" rx="4" ry="6"/><ellipse cx="35" cy="19.500" rx="4" ry="6"/><ellipse cx="43.500" cy="27" rx="4" ry="5.500"/></svg><img id="itemimg" alt=""><span class="ink" id="itemname"></span><span class="ink" id="itemn"></span></button><button class="rnd" id="drift">Drift</button>
+<div class="ink" id="toast"></div><div class="ink" id="banner"></div><div class="ink" id="count"></div><div id="wrong">Wrong way</div><div id="warn">Frisbee behind you</div><div id="hint"><span class="t">Tap Drift just before Go for a perfect start</span><span class="k">Tap Space just before Go for a perfect start</span></div></section>
+<style>
+#results{display:grid;place-items:end center}#results .sheet{width:min(430px,100%);padding:16px 18px 18px}#rows{list-style:none;margin:10px 0;padding:0}#rows li{display:grid;grid-template-columns:24px 40px 1fr auto;align-items:center;gap:10px;border-radius:12px;padding:0 10px;line-height:1.1}#rows img{width:38px;height:38px}#rows b{font-weight:800;font-style:italic;font-size:20px}#rows time{font-variant-numeric:tabular-nums}#rows .me{background:var(--sun)}#rbest{font-size:14px;margin:0 0 14px}
+#results .row,#opts .row,#help .row{flex-wrap:nowrap}#results .big,#opts .big{font-size:20px;padding:13px 18px 16px;white-space:nowrap;flex:1}#results .mid,#opts .mid,#help .mid{padding:10px 14px}
+@media (orientation:landscape){#results{place-items:center end}}@media (max-height:480px){#rows{columns:2;column-gap:8px;margin:6px 0}#rows li{break-inside:avoid;grid-template-columns:18px 30px 1fr auto;gap:5px;font-size:14px}#rows img{width:30px;height:30px}#results .sheet{width:min(500px,100%);padding:12px 16px}#rbest{margin-bottom:9px}}
+#opts,#help{display:grid;place-items:center;background:rgba(22,38,79,.5)}#opts .sheet,#help .sheet{width:min(440px,100%);max-height:100%;overflow:auto;padding:18px;display:grid;gap:12px;touch-action:pan-y}#opts label{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;min-height:36px}input[type=range]{accent-color:var(--red);width:100%;height:30px}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tog .mid{box-shadow:none;background:#e6d6b6;color:#6b6a78}.tog [aria-pressed=true]{background:var(--sun);color:var(--navy)}.tog [aria-pressed=false]{text-decoration:line-through}
+#help ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}#help li{display:flex;gap:8px;align-items:center;font-size:13px;line-height:1.2}#help li img{width:42px;height:42px;flex:none}#help li b,#help li span{display:block}#help li span{font-weight:500}#help p{margin:0;font-size:15px}#help p b{color:#b3261f}
+</style>
+<section class="screen" id="results"><div class="sheet"><h2 id="rtitle"></h2><ol id="rows"></ol><p id="rbest"></p><div class="row"><button class="mid" id="rpick">Dogs</button><button class="mid" id="rmaps">Maps</button><button class="big" id="ragain">Race again</button></div></div></section>
+<section class="screen" id="opts"><div class="sheet scroll"><h2 id="otitle">Settings</h2>
+<div class="seg" role="group" aria-label="Steering"><button data-steer="touch">Touch</button><button data-steer="tilt">Tilt</button></div><p class="tiltnote"></p>
+<div class="seg" role="group" aria-label="Touch style"><button data-pad="slide">Slide pad</button><button data-pad="arrows">Arrow buttons</button></div>
+<label>Tilt sensitivity<input type="range" id="sens" min=".6" max="1.8" step=".1"></label><button class="mid" id="ocal">Center tilt</button>
+<div class="tog"><button class="mid" id="omusic">Music</button><button class="mid" id="osound">Sound</button></div>
+<div class="seg" role="group" aria-label="Graphics"><button data-q="auto">Auto graphics</button><button data-q="high">Best</button><button data-q="low">Fastest</button></div>
+<div class="row"><button class="mid race-only" id="oquit">Quit</button><button class="mid race-only" id="orestart">Restart</button><button class="big" id="oresume">Resume</button></div></div></section>
+<section class="screen" id="help"><div class="sheet scroll"><h2>How to play</h2>
+<p>You accelerate by yourself. Slide your left thumb to steer, or switch to tilt.</p><p><b>Drift:</b> hold Drift while turning. Sparks go blue, orange, then purple. Let go for a boost.</p><p><b>Tricks:</b> tap Drift as you leave a ramp, and you land with a boost.</p><p><b>Maps:</b> in Biscuit Bay, boost onto the striped dock to skip the pier. In the kitchen, watch for glowing burners and the cat's shadow. In the dream, pick the side of the road that is not fading.</p><p><b>Treats:</b> tap the bowl to use one. Swipe down on it to throw a ball backwards.</p>
+<ul id="hitems"></ul><p>On a keyboard: arrows steer, Space drifts, E uses a treat, Down brakes. A gamepad works too.</p><button class="mid" id="hback">Back</button></div></section>
+<script>
+// logo: each letter sits at its own angle, like the poster
+document.getElementById('logo').innerHTML=(()=>{const L=[...'BARK'].map((c,i)=>[c,50+i*73,128+[6,-4,-8,-10][i],[-8,-5,-3,-1][i],'url(#g1)']).concat([...'KART'].map((c,i)=>[c,371+i*73,128+[-10,-8,-4,6][i],[1,3,5,8][i],'url(#g2)'])),T=(a,x)=>L.map(([c,X,Y,r,f])=>`<text x="${X}" y="${Y}" transform="rotate(${r} ${X} ${Y})" text-anchor="middle" font-family="Chango,sans-serif" font-size="93" ${x(f)}>${c}</text>`).join('');const paw=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><ellipse cy="7" rx="11" ry="9"/><ellipse cx="-14" cy="-4" rx="4.500" ry="6" transform="rotate(-24 -14 -4)"/><ellipse cx="-5.500" cy="-12" rx="4.500" ry="6.500"/><ellipse cx="5.500" cy="-12" rx="4.500" ry="6.500"/><ellipse cx="14" cy="-4" rx="4.500" ry="6" transform="rotate(24 14 -4)"/></g>`;
+return `<g transform="translate(0 7)">${T(0,()=>'fill="#0d1838" stroke="#0d1838" stroke-width="34" stroke-linejoin="round"')}</g>${T(0,()=>'fill="#16264f" stroke="#16264f" stroke-width="30" stroke-linejoin="round"')}<path d="M78 178h112v66H66zM450 178h112l12 66H450z" fill="url(#ck)" stroke="#16264f" stroke-width="7" stroke-linejoin="round"/><path d="M140 160l360 0 22 14-14 14 18 14-20 16 14 14-26 14H146l-26-14 14-14-20-16 18-14-14-14z" fill="#a81d18" stroke="#16264f" stroke-width="12" stroke-linejoin="round"/><path d="M146 162h348l18 12-14 14 16 14-18 15 12 12-20 9H152l-20-9 12-12-18-15 16-14-14-14z" fill="#f0482f"/>${T(0,f=>`fill="${f}"`)}${paw(310,84,.95,'#fffaf0')}<text x="320" y="229" text-anchor="middle" font-family="Kanit,sans-serif" font-style="italic" font-weight="800" font-size="74" letter-spacing="4" fill="#fff6e2" stroke="#7c1410" stroke-width="13" stroke-linejoin="round" paint-order="stroke">RACERS</text>`})();
+</script>
+<script type="module">
+let THREE; for (const u of ['./three.module.min.js','https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/0.170.0/three.module.min.js']) { try { THREE = await import(u); break; } catch {} }
+const fail = m => { document.getElementById('loadmsg').textContent = m; }; if (!THREE) { fail('The 3D engine did not load. Check your connection and reload.'); throw new Error('three'); }
+/*GAME*/
+boot().catch(e => { console.error(e); fail('This device could not start the 3D view. Try closing other tabs, then reload.'); });
+</script></body></html>
