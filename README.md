@@ -23,7 +23,7 @@ You accelerate automatically. Choose slide pad, arrow buttons or tilt on the dog
 
 Pair a controller over Bluetooth or USB and press any button on it. The game treats the first button you press on the title screen as A, so press A there. If A and B feel swapped, change it in Settings.
 
-With two controllers, choose **2 players** and press A on each. The screen splits side by side when it is wide and stacks when it is tall. A keyboard can stand in for one controller. Two-player races do not count towards your records.
+With two controllers, choose **2 players** and press A on each. The screen splits in two, with player 1 on top and player 2 below. A keyboard can stand in for one controller. Two-player races do not count towards your records.
 
 ## Changing the game
 

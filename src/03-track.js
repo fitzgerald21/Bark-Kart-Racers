@@ -67,7 +67,7 @@ DIVE.from = sAt(128, 130.5); DIVE.to = sAt(220, 55);
 DIVE.gapA = 60; DIVE.gapB = 99; DIVE.S.forEach(p => { p.bank = p.bk || 0; p.ks = p.k; });
 
 // ramps: road rises over `len`, then drops away
-RAMPS = [{ path: MAIN, s: sAt(20, -2), len: 13, h: 2.7 }, { path: DIVE, s: DIVE.gapA - 11, len: 11, h: 1.75 }];
+RAMPS = [{ path: MAIN, s: sAt(20, -2), len: 13, h: 2.1 }, { path: DIVE, s: DIVE.gapA - 11, len: 11, h: 1.75 }];
 
 // walls: lateral limit on each side (L = negative lateral, R = positive)
 for (const p of MAIN.S) {
@@ -133,8 +133,8 @@ function project(path, x, z, hint, out) {
   return out;
 }
 // ground height under a projected point
-function groundAt(path, pr, x, z) {
-  const a = Math.abs(pr.lat), road = pr.y + clamp(pr.lat, -pr.hw - 1, pr.hw + 1) * pr.bank + (a < pr.hw + 1.2 ? rampY(path, pr.s) : 0) + (TRK.dyn ? TRK.dyn(pr.s, pr.lat) : 0);
+function groundAt(path, pr, x, z, under) { // under: dug in, so ramps pass overhead
+  const a = Math.abs(pr.lat), road = pr.y + clamp(pr.lat, -pr.hw - 1, pr.hw + 1) * pr.bank + (a < pr.hw + 1.2 && !under ? rampY(path, pr.s) : 0) + (TRK.dyn ? TRK.dyn(pr.s, pr.lat) : 0);
   if (pr.air || (TRK.hole && a <= pr.hw + .8 && TRK.hole(pr.s, pr.lat))) return -140;
   if (pr.kind !== 'r') return a <= pr.hw + .8 ? road : -140;
   if (a <= pr.hw + .8) return road;
