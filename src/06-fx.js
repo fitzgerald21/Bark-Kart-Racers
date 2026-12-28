@@ -8,7 +8,7 @@ function buildFx(scene) {
     vertexShader: 'uniform float px; attribute vec4 col, dat; varying vec4 c; varying vec3 k; void main(){ c=col; k=dat.yzw; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=min(dat.x*px/-p.z, px*.2); }',
     fragmentShader: `varying vec4 c; varying vec3 k; void main(){ vec2 p=gl_PointCoord*2.-1.; float cs=cos(k.z), sn=sin(k.z); p=mat2(cs,-sn,sn,cs)*p; float r=length(p), a;
       if(k.x<.5) a=smoothstep(1.,.15,r); else if(k.x<1.5){ a=smoothstep(1.,.86,r); a*=.75+.25*smoothstep(.9,.2,length(p-vec2(-.25,-.3))); } else if(k.x<2.5){ float th=atan(p.x,p.y); float s=mix(.4,.98,pow(abs(cos(th*2.5)),3.)); a=smoothstep(s,s-.12,r); } else if(k.x<3.5) a=smoothstep(1.,.9,r)*smoothstep(.62,.86,r); else if(k.x<4.5) a=smoothstep(1.,.2,abs(p.x)*7.)*smoothstep(1.,.3,abs(p.y)); else if(k.x<5.5) a=step(abs(p.x),.8)*step(abs(p.y),.42); else { float q=smoothstep(1.,.95,r); a=q*(.12+.88*smoothstep(.7,.98,r)); a=max(a,smoothstep(.22,.12,length(p-vec2(-.35,-.4)))); }
-      a*=c.a; if(a<.004) discard; vec4 o=vec4(c.rgb*a, a*(1.-k.y)); gl_FragColor=o;\n#include <colorspace_fragment>\n gl_FragColor.rgb = mix(gl_FragColor.rgb, pow(c.rgb, vec3(.4545))*a, 1.); }` }));
+      a*=c.a; if(a<.004) discard; vec4 o=vec4(c.rgb*a, a*(1.-k.y)); gl_FragColor=vec4(o.rgb*(1.+k.y*1.6),o.a); }` }));
   FX.mesh.frustumCulled = false; FX.mesh.renderOrder = 20; scene.add(FX.mesh);
   // skid marks
   const S = FX.skid = { n: 420, i: 0, pos: new Float32Array(420 * 12), t: new Float32Array(420 * 4) }, sg = new THREE.BufferGeometry(), ix = []; for (let i = 0; i < S.n; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); S.t.fill(-99);

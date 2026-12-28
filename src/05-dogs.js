@@ -9,11 +9,11 @@ const RACERS = [
   { id: 'domino', name: 'Domino', breed: 'Dalmatian', ui: '#d6dbe6', stats: [.7, .5, .45, .5], pitch: .9, line: 'Raised in a firehouse. Never lifts.' },
   { id: 'mochi', name: 'Mochi', breed: 'Shiba inu', ui: '#ef7d22', stats: [.5, .55, .85, .35], pitch: 1.2, line: 'Drifts out of pure spite.' },
   { id: 'frank', name: 'Frank', breed: 'Dachshund', ui: '#b0532c', stats: [.9, .2, .35, .55], pitch: 1.0, line: 'It takes him a while to finish a corner.' }];
-const C = {}; for (const [k, v] of Object.entries({ white: '#fbf4e8', cream: '#f3dcb4', corgi: '#e08a35', gold: '#e6a94e', goldL: '#f6d08c', shiba: '#e88a3a', black: '#27232a', tan: '#c98744', pug: '#e2bd8c', brown: '#7a3f22', brownL: '#a85f33', pink: '#f29a9a', tongue: '#f26b78', nose: '#1d181c', mouth: '#5e1a24', red: '#e8352c', grey: '#5b5560', helmet: '#fdf6ec', leather: '#7a4a2a', chrome: '#dfe6ee', glass: '#8fd0f2', dark: '#22242c', gold2: '#f2b632' })) C[k] = srgb(v);
+const C = {}; for (const [k, v] of Object.entries({ white: '#efe8dc', cream: '#f3dcb4', corgi: '#c97a35', gold: '#cf9a50', goldL: '#ecc98d', shiba: '#cd7a38', black: '#27232a', tan: '#b57c44', pug: '#cfae80', brown: '#7a3f22', brownL: '#a85f33', pink: '#c98480', tongue: '#d8596a', nose: '#1d181c', mouth: '#5e1a24', red: '#e8352c', grey: '#5b5560', helmet: '#fdf6ec', leather: '#7a4a2a', chrome: '#dfe6ee', glass: '#8fd0f2', dark: '#22242c', gold2: '#f2b632' })) C[k] = srgb(v);
 
 // Markings are soft masks, so colours feather into each other like real coat edges.
 const M = (a, b, t) => mixC(a, b, t), ed = (v, w = .035) => sstep(-w, w, v), spot = (x, y, z, a, b, c, r) => 1 - sstep(r * .8, r * 1.15, Math.hypot(x - a, y - b, z - c));
-for (const [k, v] of Object.entries({ corgiD: '#b9641f', goldD: '#c07f2e', shibaD: '#c2611c', shepD: '#8a5526', pugD: '#b98f5c', chocD: '#5d2f1a', choc: '#8f4a28', slate: '#38333d', mask: '#2c2526', irisB: '#6d3613', irisA: '#a8651f', irisC: '#4d9fd8', liner: '#1b1215', gum: '#8e2f3e', gumD: '#4a1420' })) C[k] = srgb(v);
+for (const [k, v] of Object.entries({ corgiD: '#94531f', goldD: '#a26f30', shibaD: '#9c531f', shepD: '#8a5526', pugD: '#b98f5c', chocD: '#5d2f1a', choc: '#8f4a28', slate: '#38333d', mask: '#2c2526', irisB: '#6d3613', irisA: '#a8651f', irisC: '#4d9fd8', liner: '#1b1215', gum: '#8e2f3e', gumD: '#4a1420' })) C[k] = srgb(v);
 const HEADS = {
   biscuit: { skull: [.5, .46, .46], muz: [.205, .15, .27, -.12, .43], cheek: .25, ear: 'point', earS: 1.12, earX: .32, tuft: .2, eye: .138, gape: 1, iris: 'irisB', back: 'corgiD',
     fur(x, y, z) { const ax = Math.abs(x), blaze = ed(.085 + Math.max(0, .1 - y) * .7 + sstep(.3, .6, z) * .16 - ax) * sstep(-.02, .16, z), low = ed(-.13 + .06 * sstep(.4, 0, z) - y + ax * .12); return M(M(C.corgi, C.corgiD, sstep(.1, .5, y) * .45 + sstep(.1, -.4, z) * .3), C.white, Math.max(blaze, low)); } },
@@ -81,7 +81,7 @@ function dogHead(id, cell = .044, gear = true, asleep = false) { // returns { fu
   for (const sx of [-1, 1]) {
     if (asleep) { const r = E.eye, fc = E.fur(sx * ex, ey + .06, ez + .1), pts = []; P.push(place(paint(new THREE.SphereGeometry(r * 1.06, 24, 16), fc), sx * ex, ey, ez)); for (let i = 0; i <= 8; i++) { const a = lerp(-1.05, 1.05, i / 8), b = -.12 - .32 * Math.cos(a * 1.4); pts.push(new V3(sx * ex + Math.sin(a) * Math.cos(b) * r * 1.09, ey + Math.sin(b) * r * 1.09, ez + Math.cos(a) * Math.cos(b) * r * 1.09)); } P.push(paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .014, 6), C.liner)); continue; }
     const r = E.eye, look = sx * .13, orb = (c, rr, th, tx, ty, n = 22) => place(paint(new THREE.SphereGeometry(rr, n, 5, 0, TAU, 0, th), c), sx * ex, ey, ez, Math.PI / 2 - ty, tx, 0), I = C[E.iris];
-    P.push(place(paint(new THREE.SphereGeometry(r, 20, 14), '#f3e9e0'), sx * ex, ey, ez), orb(C.liner, r * 1.008, 1.3, look, -.02), orb(M(I, C.liner, .35), r * 1.014, 1.2, look, -.02), orb(I, r * 1.02, 1.02, look, -.05), orb(M(I, C.gold2, .28), r * 1.024, .84, look, -.24), orb(C.liner, r * 1.03, .7, look, -.02), orb(srgb('#ffffff'), r * 1.045, .25, look + .3, .4, 14), orb(srgb('#ffffff'), r * 1.045, .11, look - .32, -.36, 10));
+    P.push(place(paint(new THREE.SphereGeometry(r, 24, 16), '#d9cdc2'), sx * ex, ey, ez), orb(C.liner, r * 1.008, 1.3, look, -.02), place(paintFn(new THREE.SphereGeometry(r * 1.014, 72, 14, 0, TAU, 0, 1.2), (x, y, z) => { const q = Math.acos(clamp(y / (r * 1.014), -1, 1)) / 1.2, a = Math.atan2(z, x), fi = noise2(a * 14 + 50, q * 3) * .6 + noise2(a * 37 + 90, q * 6) * .4; return M(M(M(C.liner, M(I, C.gold2, .34 * fi + .12), sstep(.38, .5, q)), I, sstep(.5, .85, q) * .7).multiplyScalar(.62 + .8 * fi), C.liner, sstep(.86, 1, q)); }), sx * ex, ey, ez, Math.PI / 2 + .02, look, 0), orb(C.liner, r * 1.02, .52, look, -.02), orb(srgb('#ffffff'), r * 1.03, .1, look + .3, .42, 14));
     const st = E.stern || 0, lid = new THREE.SphereGeometry(r * 1.09, 24, 7, 0, TAU, 0, .84), fc = E.fur(sx * (ex + .03), ey + .06, ez + .1), g = paintFn(lid, (x, y) => M(C.liner, fc, sstep(.64, .76, y / (r * 1.09)))); P.push(place(g, sx * ex, ey, ez, .16 + st * .2, 0, sx * (st * .28 - .06)));
   }
   // nose with nostrils
@@ -90,8 +90,7 @@ function dogHead(id, cell = .044, gear = true, asleep = false) { // returns { fu
   const mc = [0, lipY - .055 * G - .012, mz + ml * .15]; P.push(place(paintFn(new THREE.SphereGeometry(1, 20, 14), (x, y, z) => M(C.gumD, C.gum, sstep(.1, -.8, y))), ...mc, 0, 0, 0, mw * .78, .056 * G + .006, ml * .55));
   if (gear && G > .5) { const t = new THREE.SphereGeometry(1, 18, 14), q = t.attributes.position; for (let i = 0; i < q.count; i++) { const h = q.getZ(i) * .5 + .5, x = q.getX(i), y = q.getY(i); q.setXYZ(i, x * (.075 + .03 * h), y * .02 - .15 * h * h * h - (y > 0 ? .012 * Math.exp(-x * x * 40) : 0) + x * x * .014, h * .31); } t.computeVertexNormals(); P.push(place(paintFn(t, (x, y, z) => M(C.gum, C.tongue, .35 + .65 * sstep(.02, .16, z) - .3 * Math.exp(-x * x * 2600))), id === 'mochi' ? .045 : 0, mc[1] - .03 * G, mz + ml * .4, .06, id === 'mochi' ? .25 : 0, 0, 1, 1, .95 * G)); }
   for (const sx of [-1, 1]) { const pts = []; for (let i = 0; i <= 9; i++) { const t = i / 9, x = sx * lerp(mw * .84, mw * 1.3 + .015, t), y = lipY + 1.5 * mw * mw * .7 + .004 + t * t * .075; let z = tip + .1; for (let k = 0; k < 60; k++) { const d = f(x, y, z); if (d < .003) break; z -= Math.max(d * .7, .004); } pts.push(new V3(x, y, z)); } P.push(paint(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, .0095, 5), C.liner), SpL(C.liner, .0125, pts[9].x, pts[9].y, pts[9].z)); }
-  if (gear) P.push(...headgear(id, S));
-  return { fur, face: merge(P) };
+  return { fur, face: merge(P), gear: gear && HEADS[id] && headgear(id, S).length ? merge(headgear(id, S)) : null };
 }
 function headgear(id, S) {
   const P = [], goggles = (y, z, tilt, lens = C.glass, sc = 1) => { for (const s of [-1, 1]) P.push(place(paint(new THREE.TorusGeometry(.145 * sc, .038, 8, 22), C.grey), s * .175 * sc, y, z, tilt, s * .22, 0), place(paint(new THREE.SphereGeometry(.14 * sc, 16, 6, 0, TAU, 0, 1.1), lens), s * .175 * sc, y - .06 * Math.sin(-tilt) - .0, z - .075, Math.PI / 2 + tilt, s * .22, 0)); P.push(Bx(C.grey, .08, .05, .05, 0, y, z + .02, tilt)); };
@@ -127,7 +126,7 @@ function dogTail(id) { // origin at root, points up/back
 
 // ───────── karts ─────────
 // each bodywork is a distance field; decals come from a canvas unwrapped over the top and down the sides
-const KART_CELL = .08;
+const KART_CELL = .064;
 const seatCut = (x, y, z, sz = -.25) => ell(x, y, z, 0, 1.05, sz, .47, .56, .62);
 const KARTS = {
   biscuit: { wheel: [.44, .52, .3, .34], rim: '#f0a92a', body(x, y, z) { const ax = Math.abs(x), t = clamp((z + .2) / 1.7); let d = rbox(x, y, z, 0, .5 - t * .06, .62, .5 - t * .13, .26 - t * .09, .98, .15); d = smin(d, rbox(x, y, z, 0, .56, -.55, .52, .34, .62, .16), .1); d = smin(d, rbox(ax, y, z, .66, .42, -.28, .22, .19, .46, .09), .05); return smax(d, -seatCut(x, y, z), .05); }, art(x, W, H) { x.fillStyle = '#e8352c'; x.fillRect(0, 0, W, H); x.fillStyle = '#fdf3e2'; x.fillRect(W * .43, 0, W * .045, H); x.fillRect(W * .525, 0, W * .045, H); x.beginPath(); x.arc(W / 2, H * .18, W * .1, 0, TAU); x.fill(); drawPaw(x, W / 2, H * .18, W * .07, '#e8352c'); },
@@ -161,25 +160,49 @@ function kartTrim(id) {
   P.push(place(paint(new THREE.TorusGeometry(.215, .04, 8, 24), C.dark), 0, 1.0 + hy, .43, -.5), Cy('#8b929d', .03, .03, .4, 8, 0, .84 + hy, .58, .95));      // steering wheel
   P.push(place(paint(new THREE.SphereGeometry(.44, 20, 6, 0, TAU, 0, .95), '#bfe8ff'), 0, .52 + hy, .66, .35, 0, 0, 1, 1.02, .55));                           // little windscreen
   for (const s of [-1, 1]) { P.push(place(paint(boneGeo(.5, .13, .12, .035), '#e4e9f0'), s * .52, .66 + hy, -1.34, .5, Math.PI / 2, 0, 1, 1, 1), Cy('#6f7682', .06, .08, .3, 12, s * .4, .42 + hy, -1.4, 1.2)); }
-  for (const z of [.98, -.95]) P.push(Cy('#6f7682', .055, .055, 1.6, 8, 0, .42 + hy * .6, z, 0, 0, Math.PI / 2));
+  for (const z of [.98, -.95]) P.push(Cy('#7d838c', .05, .05, 1.6, 10, 0, .42 + hy * .6, z, 0, 0, Math.PI / 2));
+  for (const s of [-1, 1]) { const rod = (a, b, r, c) => { const d = new V3().subVectors(b, a), L = d.length(), g = paint(new THREE.CylinderGeometry(r, r, L, 7), c); g.applyQuaternion(new Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); P.push(g); }, y = .42 + hy * .6; // wishbones, coil-overs, steering arms
+    for (const z of [.98, -.95]) { for (const o of [-.24, .24]) rod(new V3(s * .4, y + .03, z + o), new V3(s * .78, y, z), .026, '#8b929c'); const a = new V3(s * .42, y + .27, z), b = new V3(s * .74, y + .02, z); rod(a, b, .022, '#c9ced6'); for (let i = 0; i < 6; i++) { const q = a.clone().lerp(b, .18 + i * .12), t = paint(new THREE.TorusGeometry(.052, .012, 5, 12), '#c23a2c'), dr = b.clone().sub(a).normalize(); t.applyQuaternion(new Quaternion().setFromUnitVectors(new V3(0, 0, 1), dr)).translate(q.x, q.y, q.z); P.push(t); } } rod(new V3(s * .16, y + .1, .72), new V3(s * .74, y + .02, .86), .016, '#c9ced6');
+    P.push(Rb('#17181b', .07, .035, .3, .015, s * .17, .93 + hy, -.36, .5), Rb('#b4bac3', .05, .04, .04, .01, s * .17, .99 + hy, -.27)); // harness
+    if (id !== 'kaiser') P.push(Cy('#8b929c', .012, .012, .2, 6, s * .5, .83 + hy, .56, 0, 0, s * -.5), Rb('#1d1f24', .15, .085, .05, .03, s * .56, .92 + hy, .56, 0, s * -.2), Rb('#cfe0ec', .125, .062, .01, .004, s * .56, .92 + hy, .532, 0, s * -.2)); // mirrors
+    for (let i = 0; i < 5; i++) { const t = i / 4, x = s * lerp(.2, .42, t), z = lerp(-1.0, -1.34, t); P.push(Cy('#9aa0a8', .045, .045, .13, 10, x, lerp(.72, .46, t) + hy, z, 1.2 - t * .5, 0, s * .4)); } P.push(place(paint(new THREE.CylinderGeometry(.062, .058, .26, 14, 1, true), '#c9ced6'), s * .42, .46 + hy, -1.5, Math.PI / 2 - .12), Cy('#0c0c0e', .05, .05, .02, 12, s * .42, .47 + hy, -1.58, Math.PI / 2)); }
+  P.push(Rb('#3d4249', .36, .24, .34, .04, 0, .66 + hy, -1.14)); for (let i = 0; i < 5; i++) P.push(Rb('#a3a9b1', .42, .022, .36, .01, 0, .72 + hy + i * .045, -1.14)); P.push(Cy('#c9ced6', .1, .1, .07, 16, 0, .97 + hy, -1.14), Cy('#24262b', .075, .085, .09, 14, 0, 1.03 + hy, -1.14)); // finned engine
   return merge(P);
 }
 function wheelGeo(id, back) {
-  const K = KARTS[id], r = K.wheel[back ? 1 : 0], w = K.wheel[back ? 3 : 2], prof = [[.52, .5], [.8, .5], [.93, .44], [1, .28], [1, 0], [1, -.28], [.93, -.44], [.8, -.5], [.52, -.5]].reverse().map(([a, b]) => new THREE.Vector2(a * r, b * w));
-  const P = [paint(new THREE.LatheGeometry(prof, 20), K.mud ? '#3a3230' : '#2a2b32')];
-  if (K.mud) for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; P.push(place(paint(new THREE.BoxGeometry(.12, w * .9, .14), '#453b36'), Math.cos(a) * r, 0, Math.sin(a) * r, 0, -a, 0)); }
-  for (const s of [-1, 1]) { P.push(place(paint(new THREE.CylinderGeometry(r * .56, r * .5, .05, 16), srgb(K.rim)), 0, s * w * .42, 0), place(paint(new THREE.TorusGeometry(r * .55, .025, 4, 18), srgb(K.rim)), 0, s * w * .47, 0, Math.PI / 2)); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; P.push(place(paint(new THREE.BoxGeometry(r * .2, .03, r * .16), C.dark), Math.cos(a) * r * .33, s * w * .46, Math.sin(a) * r * .33, 0, -a, 0)); } P.push(place(paint(new THREE.CylinderGeometry(.07, .07, .05, 12), C.chrome), 0, s * w * .47, 0)); }
+  const K = KARTS[id], r = K.wheel[back ? 1 : 0], w = K.wheel[back ? 3 : 2], half = [[.60, .40], [.62, .485], [.72, .515], [.80, .505], [.815, .52], [.83, .505], [.91, .47], [.965, .40], [.99, .33], [.99, .25], [.945, .245], [.945, .205], [.995, .20], [1, .08], [.95, .07], [.95, 0]], prof = [...half, ...half.slice(0, -1).reverse().map(([a, b]) => [a, -b])].reverse().map(([a, b]) => new THREE.Vector2(a * r, b * w));
+  const tyre = K.mud ? '#241f1d' : '#1b1b1e', P = [paint(new THREE.LatheGeometry(prof, 44), tyre)], n = K.mud ? 18 : 34;
+  for (let i = 0; i < n; i++) { const a = i / n * TAU; for (const s of [-1, 1]) { const b = a + (s > 0 ? .5 : 0) / n * TAU; P.push(place(paint(new THREE.BoxGeometry(K.mud ? .13 : .035, w * (K.mud ? .3 : .16), r * TAU / n * .62), K.mud ? '#2b2522' : '#202023'), Math.cos(b) * r * (K.mud ? 1 : .985), s * w * (K.mud ? .24 : .37), Math.sin(b) * r * (K.mud ? 1 : .985), s * .3, -b, s * (K.mud ? -.1 : -.32))); } }
+  const rim = srgb(K.rim), rd = mixC(rim, C.dark, .35);
+  for (const s of [-1, 1]) { const pr = [[.61, .43], [.635, .47], [.605, .475], [.57, .44], [.53, .30], [.52, .1]].map(([a, b]) => new THREE.Vector2(a * r, b * w * s)); if (s < 0) pr.reverse(); P.push(paint(new THREE.LatheGeometry(pr.reverse(), 36), rim), place(paint(new THREE.CylinderGeometry(r * .36, r * .36, .03, 28), '#8d9299'), 0, s * w * .14, 0), place(paint(new THREE.CylinderGeometry(r * .53, r * .53, .01, 24), '#141417'), 0, s * w * .06, 0));
+    for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; for (const q of [-.13, .13]) P.push(place(Rb(rim, r * .5, .035, r * .085, .014), Math.cos(a + q * .8) * r * .32, s * w * .36, Math.sin(a + q * .8) * r * .32, 0, -a - q * .6, s * .16)); P.push(place(paint(new THREE.CylinderGeometry(.014, .014, .03, 6), '#c9ced6'), Math.cos(a + .6) * r * .12, s * w * .43, Math.sin(a + .6) * r * .12)); }
+    P.push(place(paint(new THREE.CylinderGeometry(r * .17, r * .2, .05, 20), rd), 0, s * w * .39, 0), place(paint(new THREE.CylinderGeometry(.045, .055, .05, 6), '#d3d8df'), 0, s * w * .45, 0)); }
   return place(merge(P), 0, 0, 0, 0, 0, Math.PI / 2);
 }
 
 // ───────── materials ─────────
-const rimPatch = (strength, tint) => sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0); outgoingLight += rimF * ${strength.toFixed(2)} * vec3(${tint}) * (0.4 + 0.6 * clamp(normal.y * .5 + .5, 0., 1.));\n#include <opaque_fragment>`); };
 const MAT = {};
-MAT.fur = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0, envMapIntensity: .7 }); { // coat: fine strands that follow the body, darker between, lit at the edges
-  const rim = rimPatch(.6, '1.0,.94,.82'); MAT.fur.onBeforeCompile = sh => { rim(sh); sh.vertexShader = 'varying vec3 oP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n oP = position;'); sh.fragmentShader = `varying vec3 oP; float fh(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); } float fn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(fh(i),fh(i+vec3(1,0,0)),f.x),mix(fh(i+vec3(0,1,0)),fh(i+vec3(1,1,0)),f.x),f.y),mix(mix(fh(i+vec3(0,0,1)),fh(i+vec3(1,0,1)),f.x),mix(fh(i+vec3(0,1,1)),fh(i+vec3(1,1,1)),f.x),f.y),f.z); }\n` + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float strand = fn(vec3(oP.x*46., oP.y*13. + oP.z*9., oP.z*30.)) * .65 + fn(oP*vec3(88.,26.,60.)) * .35; diffuseColor.rgb *= .91 + .18 * strand;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(normal + (strand - .5) * .2 * vec3(1., .35, 0.));'); }; }
-MAT.face = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .16, metalness: 0, envMapIntensity: .95 });
-MAT.trim = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .34, metalness: .05, envMapIntensity: 1 }); MAT.trim.onBeforeCompile = rimPatch(.2, '.8,.9,1.');
-MAT.ink = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { w: { value: .022 }, c: { value: srgb('#2a1a26') }, op: { value: 1 } }, vertexShader: 'uniform float w; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); vec3 n = normalize(normalMatrix * normal); p.xyz += n * w * clamp(-p.z * .16, .8, 3.2); gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor = vec4(c,1.);\n#include <colorspace_fragment>\n}' });
+MAT.fur = Mat({ vertexColors: true, roughness: .82 }, 'auto', { l: LAY.fur, s: .8, b: .3, a: .42, r: 0, local: 1 });
+MAT.face = setKind(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, clearcoat: 1, clearcoatRoughness: .04 }), 'gloss', { local: 1, s: 3, b: .05, a: .1, r: .1 });
+MAT.trim = Mat({ vertexColors: true, roughness: .4 }, 'trim', { local: 1 });
+MAT.ink = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { w: { value: .02 }, c: { value: srgb('#1c1418') } }, vertexShader: 'uniform float w; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); vec3 n = normalize(normalMatrix * normal); p.xyz += n * w * clamp(-p.z * .16, .8, 3.2); gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor = vec4(c,1.);\n#include <colorspace_fragment>\n}' });
+// A real coat: the skin is drawn again in thin layers, each one keeping only the strands that reach that high.
+const FURU = { fN: { value: 14 }, fW: { value: new V3() } };
+MAT.coat = patchWith(Mat({ vertexColors: true, roughness: .74, alphaToCoverage: true }, 'auto', { l: LAY.fur, s: .8, b: 0, a: 0, r: 0, local: 1 }), sh => { Object.assign(sh.uniforms, FURU); return {
+  vp: 'attribute float fl; uniform float fN; uniform vec3 fW; varying float vL; varying float vF; varying vec3 vB;\n',
+  v: `vec3 transformed = position; { float ly = ( float( gl_InstanceID ) + 1. ) / fN; vL = ly; vF = fl; vB = position; vec3 cb = vec3( 0., -.55, -.85 ); cb -= objectNormal * dot( cb, objectNormal ); transformed += ( objectNormal + ( cb * .8 + fW ) * ly * ly ) * fl * ly; }`,
+  fp: 'varying float vL; varying float vF; varying vec3 vB;\n',
+  c: `{ vec3 a = abs( normalize( vSN ) ), p = vB * .92; vec2 q = a.y > a.x && a.y > a.z ? p.xz : a.x > a.z ? p.zy + .37 : p.xy + .71; vec4 f = texture( dTex, vec3( q, 7. ) ); float cl = texture( dTex, vec3( q * .31, 9. ) ).b; float hgt = f.a * 1.12 + ( cl - .5 ) * .34; float al = smoothstep( vL - .10, vL + .07, hgt ); if ( al < .16 || vF < .004 ) discard; diffuseColor.a = al; diffuseColor.rgb *= ( .34 + .86 * pow( vL, .8 ) ) * ( .80 + .42 * f.b ) * ( .9 + .24 * cl ); }`,
+  e: `{ float rm = pow( 1. - max( dot( normal, normalize( vViewPosition ) ), 0. ), 2.6 ); outgoingLight += diffuseColor.rgb * vL * rm * ( .35 + 1.6 * pow( max( dot( normalize( -vViewPosition ), sunV ) * .5 + .5, 0. ), 3. ) ); outgoingLight *= mix( .72, 1.06, vL ); }` }; }, 'coat');
+// how long the hair is, everywhere on the dog
+const FURL = { biscuit: .085, gus: .03, dumpling: .034, sunny: .115, kaiser: .08, domino: .03, mochi: .092, frank: .034 };
+function furLen(id, part, g) {
+  const E = HEADS[id], L = FURL[id], p = g.attributes.position, c = g.attributes.color, A = new Float32Array(p.count), [mw, mh, ml, my, mz] = E.muz, ex = .19 + (E.eye - .125) * .5, ey = .085, ez = E.skull[2] * .775, up = E.ear === 'point' || E.ear === 'bat', hat = { biscuit: .17, domino: .22, kaiser: .34, sunny: .3, frank: .32 }[id] ?? 9;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ax = Math.abs(x); let l = L; if (part === 'head') { const eye = Math.hypot(ax - ex, y - ey, (z - ez) * .8), nose = Math.hypot(x, y - my - mh * .5, z - (mz + ml)); l *= sstep(E.eye * 1.02, E.eye * 1.9, eye); l *= lerp(1, .3, sstep(mz * .75, mz + ml * .5, z)) * sstep(.09, .2, nose); const lip = Math.abs(y - (my - mh * .62)) + Math.max(0, mz - z) * 2; l *= sstep(.0, .07, lip); if (ax < .42 && y > hat) l *= sstep(.05, -.03, y - hat); if (y > hat + .0 && Math.hypot(ax / .55, (y - .1) / .52, (z + .05) / .55) < 1.06) l = 0; if (up && y > .42) l *= z > -.03 ? .22 : .5; if (c.getX(i) > .4 && c.getY(i) < c.getX(i) * .52 && c.getZ(i) > c.getY(i) * .85) l *= .2; if (ax > .3 && y < .05 && y > -.36 && z < .3) l *= 1.35; }
+    else if (part === 'body') l *= z > .5 ? .45 : y > .68 ? .5 : 1.05; else l *= 1.5 * clamp(.5 + y * 2); A[i] = Math.max(0, l); } return new THREE.BufferAttribute(A, 1);
+}
+function coatGeo(id, part, g) { const o = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'normal', 'color']) o.setAttribute(k, g.attributes[k]); o.setAttribute('fl', furLen(id, part, g)); { // only the hairy faces
+    const f = o.attributes.fl.array, a = g.index.array, k = []; for (let i = 0; i < a.length; i += 3) if (f[a[i]] + f[a[i + 1]] + f[a[i + 2]] > .012) k.push(a[i], a[i + 1], a[i + 2]); o.setIndex(k); } o.instanceCount = 14; g.computeBoundingSphere(); o.boundingSphere = g.boundingSphere.clone(); o.boundingSphere.radius += .15; return o; }
 const dogCache = {};
 function simplify(g, cell) { // vertex clustering for the far-away version
   const p = g.attributes.position, keys = ['position', 'normal', 'color', 'uv'].filter(k => g.attributes[k]), M = new Map(), map = new Uint32Array(p.count), acc = keys.map(() => []), cnt = [];
@@ -189,20 +212,23 @@ function simplify(g, cell) { // vertex clustering for the far-away version
 }
 function racerAssets(id) {
   return dogCache[id] || (dogCache[id] = (() => {
-    const tex = canvasTex(256, 384, (x, W, H) => { x.save(); x.translate(0, 0); KARTS[id].art(x, W, H); x.restore(); });
-    const HD = dogHead(id), G = { head: HD.fur, face: HD.face, body: dogBody(id), tail: dogTail(id), hull: kartBody(id), trim: kartTrim(id), wf: wheelGeo(id, 0), wb: wheelGeo(id, 1) };
-    G.lo = {}; for (const k of ['head', 'face', 'body', 'tail', 'hull', 'trim', 'wf', 'wb']) G.lo[k] = simplify(G[k], k === 'head' ? .085 : k === 'face' ? .07 : .12);
+    const tex = canvasTex(512, 768, (x, W, H) => { x.save(); KARTS[id].art(x, W, H); x.restore(); // shut lines, rivets and road grime
+      x.strokeStyle = 'rgba(14,12,14,.55)'; x.lineWidth = 2.6; for (const y of [.36, .72]) { x.beginPath(); x.moveTo(0, H * y); x.lineTo(W, H * y); x.stroke(); } for (const a of [.27, .73]) { x.beginPath(); x.moveTo(W * a, H * .36); x.lineTo(W * a, H); x.stroke(); } x.strokeStyle = 'rgba(255,255,255,.2)'; x.lineWidth = 1.2; for (const y of [.363, .723]) { x.beginPath(); x.moveTo(0, H * y); x.lineTo(W, H * y); x.stroke(); }
+      const R = rng(id.length * 7); for (let i = 0; i < 26; i++) for (const y of [.35, .73]) { x.fillStyle = 'rgba(20,18,20,.5)'; x.beginPath(); x.arc(W * (i + .5) / 26, H * y, 2.2, 0, TAU); x.fill(); } for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(60,46,32,${.03 + R() * .08})`; const q = R(); x.fillRect(W * (q < .5 ? q * .36 : 1 - (1 - q) * .36), R() * H, 1 + R() * 3, 3 + R() * 16); } });
+    const HD = dogHead(id), G = { head: HD.fur, face: HD.face, gear: HD.gear, body: dogBody(id), tail: dogTail(id), hull: kartBody(id), trim: kartTrim(id), wf: wheelGeo(id, 0), wb: wheelGeo(id, 1) };
+    G.lo = {}; for (const k of ['head', 'body', 'tail']) G['c_' + k] = coatGeo(id, k, G[k]); for (const k of ['head', 'face', 'gear', 'body', 'tail', 'hull', 'trim', 'wf', 'wb']) if (G[k]) G.lo[k] = simplify(G[k], k === 'head' ? .085 : k === 'face' || k === 'gear' ? .07 : .12);
     return Object.assign(G, {
-      paint: (() => { const m = new THREE.MeshStandardMaterial({ map: tex, roughness: id === 'sunny' ? .55 : .22, metalness: .02, envMapIntensity: 1.25 }); m.onBeforeCompile = rimPatch(.25, '.85,.93,1.'); return m; })() });
+      paint: setKind(new THREE.MeshPhysicalMaterial({ map: tex, roughness: .42, metalness: .12, clearcoat: id === 'sunny' ? .5 : 1, clearcoatRoughness: .07 }), 'paint', { local: 1, s: .7, b: .04, a: .12, r: .2 }) });
   })());
 }
-function makeRacer(id, ink = true) {
-  const A = racerAssets(id), K = KARTS[id], root = new THREE.Group(), chassis = new THREE.Group(), dog = new THREE.Group(), head = new THREE.Group(), tail = new THREE.Group(), hy = id === 'dumpling' ? .22 : 0; root.add(chassis); const solids = [], inks = [];
-  const add = (g, m, parent, outline = ink) => { const o = new THREE.Mesh(A[g], m); o.castShadow = true; o.receiveShadow = false; parent.add(o); solids.push([o, A[g], A.lo[g]]); if (outline) { const k = new THREE.Mesh(A[g], MAT.ink); parent.add(k); inks.push(k); } return o; };
+function makeRacer(id) {
+  const A = racerAssets(id), K = KARTS[id], root = new THREE.Group(), chassis = new THREE.Group(), dog = new THREE.Group(), head = new THREE.Group(), tail = new THREE.Group(), hy = id === 'dumpling' ? .22 : 0; root.add(chassis); const solids = [], coats = [];
+  const add = (g, m, parent) => { if (!A[g]) return; const o = new THREE.Mesh(A[g], m); o.castShadow = o.receiveShadow = true; parent.add(o); solids.push([o, A[g], A.lo[g]]); if (A['c_' + g]) { const k = new THREE.Mesh(A['c_' + g], MAT.coat); k.receiveShadow = true; parent.add(k); coats.push(k); } return o; };
   add('hull', A.paint, chassis); add('trim', MAT.trim, chassis);
-  dog.position.set(0, .55 + hy, -.34); chassis.add(dog); add('body', MAT.fur, dog); head.position.set(0, 1.2, .1); head.scale.setScalar(1.22); dog.add(head); add('head', MAT.fur, head); add('face', MAT.face, head); tail.position.set(0, .2, -.34); dog.add(tail); add('tail', MAT.fur, tail);
+  dog.position.set(0, .55 + hy, -.34); chassis.add(dog); add('body', MAT.fur, dog); head.position.set(0, 1.2, .1); head.scale.setScalar(1.22); dog.add(head); add('head', MAT.fur, head); add('face', MAT.face, head); add('gear', MAT.trim, head); tail.position.set(0, .2, -.34); dog.add(tail); add('tail', MAT.fur, tail);
   const tw = K.wheel, tx = K.long ? .72 : .86, zf = K.long ? 1.2 : 1.0, zb = K.long ? -1.18 : -.98, wheels = [];
   for (const [x, z, b] of [[-tx, zf, 0], [tx, zf, 0], [-tx - .03, zb, 1], [tx + .03, zb, 1]]) { const piv = new THREE.Group(); piv.position.set(x, tw[b], z); root.add(piv); const spin = new THREE.Group(); piv.add(spin); add(b ? 'wb' : 'wf', MAT.trim, spin); wheels.push({ piv, spin, r: tw[b] }); }
-  let near = true; const setLod = n => { if (n === near) return; near = n; for (const [o, hi, lo] of solids) o.geometry = n ? hi : lo; for (const k of inks) k.visible = n; };
-  return { id, root, chassis, dog, head, tail, wheels, setLod };
+  let near = true; const setLod = n => { if (n === near) return; near = n; for (const [o, hi, lo] of solids) o.geometry = n ? hi : lo; };
+  const setFur = n => { for (const k of coats) { k.visible = n > 0; k.geometry.instanceCount = n; k.userData.n = n; } }; for (const k of coats) k.onBeforeRender = () => { FURU.fN.value = k.userData.n || 14; FURU.fW.value.set(k.userData.wx || 0, 0, k.userData.wz || 0); MAT.coat.uniformsNeedUpdate = true; };
+  return { id, root, chassis, dog, head, tail, wheels, setLod, setFur, coats };
 }
