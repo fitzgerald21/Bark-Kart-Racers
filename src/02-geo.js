@@ -8,6 +8,7 @@ const cap = (x, y, z, ax, ay, az, bx, by, bz, r1, r2 = r1) => { const px = x - a
 const rbox = (x, y, z, cx, cy, cz, hx, hy, hz, r) => { const qx = Math.abs(x - cx) - hx + r, qy = Math.abs(y - cy) - hy + r, qz = Math.abs(z - cz) - hz + r; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r; };
 
 function sculpt(f, min, max, cell, colorFn) {
+  min = min.map(v => v - cell); max = max.map(v => v + cell); // a spare layer all round, or shapes near the edge of their box come out with holes
   const nx = Math.ceil((max[0] - min[0]) / cell) + 1, ny = Math.ceil((max[1] - min[1]) / cell) + 1, nz = Math.ceil((max[2] - min[2]) / cell) + 1;
   const V = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k);
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) V[id(i, j, k)] = f(min[0] + i * cell, min[1] + j * cell, min[2] + k * cell);

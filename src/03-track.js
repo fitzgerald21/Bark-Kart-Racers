@@ -63,7 +63,8 @@ function defineBay() {
 MAIN = finishMain(buildPath(TRACK_PTS, true)); WATER_Y = 0;
 DIVE = buildPath([[128, 130.5, 4, 4.6, 'd'], [148, 132, 4, 4.6, 'd'], [166, 126, 4, 4.6, 'd'], [180, 113, 4, 4.6, 'd'], [196, 95.5, 4.4, 4.8, 'd'], [209, 81, 5.2, 5, 'd'], [217, 69, 6.9, 5, 'd'], [220, 55, 8.3, 5, 'd']], false);
 DIVE.from = sAt(128, 130.5); DIVE.to = sAt(220, 55);
-DIVE.gapA = 60; DIVE.gapB = 99; DIVE.S.forEach(p => { p.bank = 0; p.ks = p.k; });
+{ const on = q => { const pr = project(MAIN, q.x, q.z, nearestOn(MAIN, q.x, q.z), {}); return Math.abs(pr.lat) < pr.hw + 1.5 ? (q.bk = pr.bank * (q.rx * pr.rx + q.rz * pr.rz), pr.y) + clamp(pr.lat, -pr.hw, pr.hw) * pr.bank + .02 : null; }; const lie = DIVE.S.map(on); for (let it = 0; it < 14; it++) { DIVE.S.forEach((p, i) => { if (lie[i] !== null) p.y = lie[i]; }); const y = DIVE.S.map((p, i, S) => ((S[i - 1] || p).y + 2 * p.y + (S[i + 1] || p).y) / 4); DIVE.S.forEach((p, i) => { p.y = y[i]; }); } DIVE.S.forEach((p, i) => { if (lie[i] !== null) p.y = lie[i]; }); }   // both ends lie flush on the main road
+DIVE.gapA = 60; DIVE.gapB = 99; DIVE.S.forEach(p => { p.bank = p.bk || 0; p.ks = p.k; });
 
 // ramps: road rises over `len`, then drops away
 RAMPS = [{ path: MAIN, s: sAt(20, -2), len: 13, h: 2.7 }, { path: DIVE, s: DIVE.gapA - 11, len: 11, h: 1.75 }];
@@ -105,6 +106,8 @@ TER.h = new Float32Array((TER.n + 1) ** 2); TER.road = new Float32Array((TER.n +
     } else TER.road[id] = 80;
     TER.h[id] = h;
   }
+  // keep the grass below the planks of piers and bridges
+  for (const p of MAIN.S) if (p.kind !== 'r') { const R = p.hw + TER.cell * 1.5, n = TER.n, g = v => (v + TER.size / 2) / TER.cell; for (let j = Math.ceil(g(p.z - R)); j <= g(p.z + R); j++) for (let i = Math.ceil(g(p.x - R)); i <= g(p.x + R); i++) { if (i < 0 || j < 0 || i > n || j > n) continue; const dx = i * TER.cell - TER.size / 2 - p.x, dz = j * TER.cell - TER.size / 2 - p.z; if (dx * dx + dz * dz < R * R) { const id = j * (n + 1) + i; TER.h[id] = Math.min(TER.h[id], p.y - .7); } } }
 }
 Object.assign(BAY, { MAIN, DIVE, RAMPS, TER });
 }
@@ -131,7 +134,7 @@ function project(path, x, z, hint, out) {
 }
 // ground height under a projected point
 function groundAt(path, pr, x, z) {
-  const a = Math.abs(pr.lat), road = pr.y + clamp(pr.lat, -pr.hw - 1, pr.hw + 1) * pr.bank + (a < pr.hw ? rampY(path, pr.s) : 0) + (TRK.dyn ? TRK.dyn(pr.s, pr.lat) : 0);
+  const a = Math.abs(pr.lat), road = pr.y + clamp(pr.lat, -pr.hw - 1, pr.hw + 1) * pr.bank + (a < pr.hw + 1.2 ? rampY(path, pr.s) : 0) + (TRK.dyn ? TRK.dyn(pr.s, pr.lat) : 0);
   if (pr.air || (TRK.hole && a <= pr.hw + .8 && TRK.hole(pr.s, pr.lat))) return -140;
   if (pr.kind !== 'r') return a <= pr.hw + .8 ? road : -140;
   if (a <= pr.hw + .8) return road;

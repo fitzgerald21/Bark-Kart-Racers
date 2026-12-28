@@ -17,7 +17,7 @@ Eight dogs, seven AI rivals, three laps, and four maps: Biscuit Bay, Counter Att
 | Pause | Pause button | Esc | Plus |
 | Menus | Tap | Arrows, Enter, Esc | Stick or d-pad, A, B |
 
-You accelerate automatically. For tilt steering, allow motion access and lock your screen rotation.
+You accelerate automatically. Choose slide pad, arrow buttons or tilt on the dog screen, or in Settings from the title screen or mid-race. For tilt steering, allow motion access and lock your screen rotation.
 
 ## Controllers and two players
 
