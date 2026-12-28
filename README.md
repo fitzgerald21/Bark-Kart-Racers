@@ -8,14 +8,22 @@ Eight dogs, seven AI rivals, three laps, and four maps: Biscuit Bay, Counter Att
 
 ## Controls
 
-| | Touch | Keyboard |
-|---|---|---|
-| Steer | Slide pad, arrow buttons or tilt | Arrow keys or A/D |
-| Drift | Hold **Drift** in a turn, let go for a boost | Space |
-| Use a treat | Tap the bowl (swipe down to throw a ball backwards) | E |
-| Brake | **Brake** | Down |
+| | Touch | Keyboard | Controller |
+|---|---|---|---|
+| Steer | Slide pad, arrow buttons or tilt | Arrow keys or A/D | Stick or d-pad |
+| Drift | Hold **Drift** in a turn, let go for a boost | Space | A, R or ZR |
+| Use a treat | Tap the bowl (swipe down to throw a ball backwards) | E | L, ZL, X or Y (hold down to throw backwards) |
+| Brake | **Brake** | Down | B |
+| Pause | Pause button | Esc | Plus |
+| Menus | Tap | Arrows, Enter, Esc | Stick or d-pad, A, B |
 
-You accelerate automatically. Gamepads work too. For tilt steering, allow motion access and lock your screen rotation.
+You accelerate automatically. For tilt steering, allow motion access and lock your screen rotation.
+
+## Controllers and two players
+
+Pair a controller over Bluetooth or USB and press any button on it. The game treats the first button you press on the title screen as A, so press A there. If A and B feel swapped, change it in Settings.
+
+With two controllers, choose **2 players** and press A on each. The screen splits side by side when it is wide and stacks when it is tall. A keyboard can stand in for one controller. Two-player races do not count towards your records.
 
 ## Changing the game
 
@@ -38,7 +46,8 @@ python3 -m http.server   # then open http://localhost:8000
 | `08k-kitchen.js`, `08n-dream.js` | Counter Attack and Sweet Dreams |
 | `08p-isle.js` | Golden Isle (spoilers: play it first) |
 | `09-audio.js` | Music and sound effects |
-| `10-main.js`, `11-ui.js` | Game loop, cameras, input and interface |
+| `10-main.js`, `11-ui.js` | Game loop, cameras, split screen, input and interface |
+| `10b-pads.js` | Controllers, menu navigation and two-player setup |
 
 ## Credits
 
