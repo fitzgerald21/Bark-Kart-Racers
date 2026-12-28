@@ -58,7 +58,7 @@ const SURF_F = `varying vec3 vSP; varying vec3 vSN; uniform highp sampler2DArray
   float farShade( vec3 vp ) { if ( farP.x < .01 ) return 1.; vec3 w = cameraPosition + transpose( mat3( viewMatrix ) ) * vp; vec3 q = ( farM * vec4( w, 1. ) ).xyz; if ( q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1. ) return 1.; float s = 0.; for ( int i = 0; i < 5; i ++ ) { vec2 o = i == 0 ? vec2( 0. ) : i == 1 ? vec2( 1.1, .4 ) : i == 2 ? vec2( -.4, 1.1 ) : i == 3 ? vec2( -1.1, -.4 ) : vec2( .4, -1.1 ); s += step( q.z - .0022, texture2D( farT, q.xy + o * farP.y ).r ); } return mix( 1., s * .2, farP.x ); }
   vec3 sGv = vec3( 0. ); vec4 sD = vec4( .5 ); float sMetal = 0., sRub = 0.;\n`;
 const SURF_C = `
-  { vec3 sn = normalize( vSN ), g; float L = SURF;
+  { vec3 sn = dot( vSN, vSN ) > 1e-8 ? normalize( vSN ) : vec3( 0., 1., 0. ), g; float L = SURF; diffuseColor.rgb = max( diffuseColor.rgb, 0. );
     #ifdef USE_COLOR
     if ( L < 0. ) { vec3 c = sqrt( max( vColor.rgb, 0. ) ); float mx = max( c.r, max( c.g, c.b ) ), mn = min( c.r, min( c.g, c.b ) ), sa = ( mx - mn ) / max( mx, .01 ), hu = ( c.g - c.b ) / max( mx - mn, .01 );
       if ( L < -1.5 ) { L = 6.; sMetal = step( sa, .16 ) * step( .34, mx ) * step( mx, .94 ) * step( c.r, c.b + .004 ); sRub = step( mx, .24 ); }
@@ -68,7 +68,7 @@ const SURF_C = `
     #endif
     float am = 1., bm = SBM; vec3 sp = vSP * SSC; if ( SURF < 0. && SURF > -1.5 ) { if ( L == 4. ) { am = 1.3; bm *= 1.2; } else if ( L == 3. ) { sp *= .55; bm *= 1.5; } else { am = .6; bm *= .45; } }
     sD = triD( L, sp, sn, g );
-    float mac = texture( dTex, vec3( vSP.xz * .011 + vSP.y * .017, 9. ) ).r;
+    float mac = mix( texture( dTex, vec3( vec2( vSP.x + vSP.z, vSP.y ) * .011, 9. ) ).r, texture( dTex, vec3( vSP.xz * .011, 9. ) ).r, smoothstep( .3, .7, abs( sn.y ) ) );
     diffuseColor.rgb *= max( 0., 1. + ( sD.b - .5 ) * SAL * 1.7 * am ) * ( 1. + ( mac - .5 ) * .5 * min( 1., SAL * 2. ) );
     g -= sn * dot( g, sn );
     #ifdef SLOCAL
@@ -80,14 +80,15 @@ const SURF_C = `
 const FOG_F = `
   #ifdef USE_FOG
     { float fs = max( vFogDepth - fogNear * .3, 0. ) / ( fogFar - fogNear * .3 ); float ff = 1. - exp( -1.5 * haze * fs * ( .35 + fs * 1.6 ) ); float sg = pow( max( dot( normalize( -vViewPosition ), sunV ), 0. ), 6. ); gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor + sunG * sg * .55, ff ); }
-  #endif`;
+  #endif
+  { vec3 q = gl_FragColor.rgb; float t = q.r + q.g + q.b; gl_FragColor.rgb = t >= 0. && t < 400. ? max( q, 0. ) : t >= 400. ? vec3( 60. ) : vec3( 0. ); } // one bad pixel must never reach the lens`;
 function surfPatch(sh, o = {}) { // o.v / o.c / o.n / o.e: extra vertex, colour, normal and light code
   Object.assign(sh.uniforms, LK); if (sh.defines && !('SURF' in sh.defines)) Object.assign(sh.defines, { SURF: '6.', SSC: '.3', SBM: '.1', SAL: '.1', SRV: '.1' });
   sh.vertexShader = SURF_V + (o.vp || '') + '\n' + sh.vertexShader.replace('#include <begin_vertex>', o.v || '#include <begin_vertex>').replace('#include <project_vertex>', '#include <project_vertex>' + SURF_V2);
   const lights = THREE.ShaderChunk.lights_fragment_begin.replace('vDirectionalShadowCoord[ i ] ) : 1.0;', 'vDirectionalShadowCoord[ i ] ) : 1.0;\n { vec3 nq = vDirectionalShadowCoord[ i ].xyz; vec2 ne = abs( nq.xy - .5 ); float fe = smoothstep( .44, .495, max( ne.x, ne.y ) ); if ( fe > 0. && receiveShadow ) directLight.color *= mix( 1., farShade( -vViewPosition ), fe ); }');
   sh.fragmentShader = SURF_F + (o.fp || '') + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + SURF_C + (o.c || ''))
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp( roughnessFactor + ( sD.a - .5 ) * SRV - sMetal * .12 + sRub * .34, .04, 1. );' + (o.r || '')).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = max( metalnessFactor, sMetal * .92 );')
-    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize( normal - sGv );' + (o.n || '')).replace('#include <lights_fragment_begin>', lights).replace('#include <opaque_fragment>', (o.e || '') + '\n#include <opaque_fragment>').replace('#include <fog_fragment>', FOG_F);
+    .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if ( dot( vNormal, vNormal ) < 1e-8 ) normal = normalize( vViewPosition ); normal = normalize( normal - sGv + vec3( 0., 0., 1e-5 ) );' + (o.n || '')).replace('#include <lights_fragment_begin>', lights).replace('#include <opaque_fragment>', (o.e || '') + '\n#include <opaque_fragment>').replace('#include <fog_fragment>', FOG_F);
 }
 const patchWith = (m, o, key) => { m.onBeforeCompile = sh => surfPatch(sh, typeof o === 'function' ? o(sh) : o); m.customProgramCacheKey = () => key; return m; };
 
@@ -98,8 +99,13 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 
 // ───────── lens: scene → contact shadow, sun shafts, glow → film
 const POST = { ok: false, w: 0, h: 0, cfg: {} };
+const canHdr = gl => { // try the real thing: some phones list the extension but refuse the buffer
+  if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return false;
+  const f = gl.createFramebuffer(), b = gl.createRenderbuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, Math.min(4, gl.getParameter(gl.MAX_SAMPLES)), gl.RGBA16F, 4, 4); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, b);
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.getError(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindRenderbuffer(gl.RENDERBUFFER, null); gl.deleteFramebuffer(f); gl.deleteRenderbuffer(b); return ok;
+};
 function initPost(r) {
-  const gl = r.getContext(); POST.ok = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); if (!POST.ok) return; const v = x => ({ value: x }), P = POST;
+  const gl = r.getContext(); POST.hdr = canHdr(gl); r.resetState(); POST.ok = true; const v = x => ({ value: x }), P = POST;
   P.aoU = { tD: v(null), iP: v(new Matrix4()), px: v(new THREE.Vector2()), pj: v(1) };
   P.ao = fsMat(P.aoU, `uniform highp sampler2D tD; uniform mat4 iP; uniform vec2 px; uniform float pj;
     vec3 vp(vec2 q){ float d=texture2D(tD,q).r; vec4 p=iP*vec4(vec3(q,d)*2.-1.,1.); return p.xyz/p.w; }
@@ -107,7 +113,7 @@ function initPost(r) {
       float z=-P.z, R=clamp(z*.075,.9,9.), rs=min(R*pj/z,.16); vec2 g=mod(floor(gl_FragCoord.xy),4.); float ns=fract((g.x*4.+g.y*7.+mod(g.x*g.y,3.)*2.)/16.+.03), a=0.; for(int i=0;i<10;i++){ float k=(float(i)+ns+.15)/10.2, an=float(i)*2.39996+ns*6.2831853; vec3 s=vp(u+vec2(cos(an)*px.x/px.y,sin(an))*k*rs)-P; float L=length(s)+1e-4; a+=max(dot(s,n)/L-.08-.0011*z,0.)*max(1.-L/(R*1.25),0.); }
       gl_FragColor=vec4(mix(clamp(1.-a*.27,0.,1.),1.,smoothstep(130.,320.,z)),z/600.,0.,1.); }`);
   P.blurU = { t: v(null), px: v(new THREE.Vector2()) }; P.blur = fsMat(P.blurU, `uniform sampler2D t; uniform vec2 px; void main(){ vec2 c=texture2D(t,u).rg; float s=0.,w=0.; for(int y=-2;y<2;y++) for(int x=-2;x<2;x++){ vec2 q=texture2D(t,u+vec2(x,y)*px).rg; float k=max(0.,1.-abs(q.g-c.g)/(c.g*.05+.0002))+.001; s+=q.r*k; w+=k; } gl_FragColor=vec4(s/w,c.g,0.,1.); }`);
-  P.dnU = { t: v(null), px: v(new THREE.Vector2()), k: v(0) }; P.dn = fsMat(P.dnU, `uniform sampler2D t; uniform vec2 px; uniform float k; vec3 f(vec2 o){ vec3 c=min(texture2D(t,u+o*px).rgb,vec3(24.)); if(k>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(k,k*2.6,l)/(1.+l*.12); } return c; } void main(){ gl_FragColor=vec4((f(vec2(-1.,-1.))+f(vec2(1.,-1.))+f(vec2(-1.,1.))+f(vec2(1.,1.)))*.25,1.); }`);
+  P.dnU = { t: v(null), px: v(new THREE.Vector2()), k: v(0) }; P.dn = fsMat(P.dnU, `uniform sampler2D t; uniform vec2 px; uniform float k; vec3 f(vec2 o){ vec3 c=min(texture2D(t,u+o*px).rgb,vec3(24.)); if(!(c.r+c.g+c.b>=0.)) return vec3(0.); if(k>0.){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(k,k*2.6,l)/(1.+l*.12); } return c; } void main(){ gl_FragColor=vec4((f(vec2(-1.,-1.))+f(vec2(1.,-1.))+f(vec2(-1.,1.))+f(vec2(1.,1.)))*.25,1.); }`);
   P.upU = { t: v(null), px: v(new THREE.Vector2()), k: v(1) }; P.up = fsMat(P.upU, `uniform sampler2D t; uniform vec2 px; uniform float k; void main(){ vec3 c=texture2D(t,u).rgb*4.; c+=(texture2D(t,u+px*vec2(1.,0.)).rgb+texture2D(t,u-px*vec2(1.,0.)).rgb+texture2D(t,u+px*vec2(0.,1.)).rgb+texture2D(t,u-px*vec2(0.,1.)).rgb)*2.; c+=texture2D(t,u+px).rgb+texture2D(t,u-px).rgb+texture2D(t,u+px*vec2(1.,-1.)).rgb+texture2D(t,u-px*vec2(1.,-1.)).rgb; gl_FragColor=vec4(c/16.*k,1.); }`, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
   P.shU = { tD: v(null), s: v(new V3()), as: v(1) }; P.sh = fsMat(P.shU, `uniform highp sampler2D tD; uniform vec3 s; uniform float as; void main(){ vec2 d=(s.xy-u)*.9/22.; float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5), a=0., w=1.; vec2 q=u+d*n; for(int i=0;i<22;i++){ a+=step(.99999,texture2D(tD,q).r)*w*smoothstep(.75,.0,length((q-s.xy)*vec2(as,1.))); w*=.95; q+=d; } gl_FragColor=vec4(vec3(a/14.*s.z),1.); }`);
   P.fU = { t: v(null), tA: v(null), tB: v(null), tS: v(null), px: v(new THREE.Vector2()), k: v(new THREE.Vector4()), ex: v(1), sc: v(new Color()), z: v(0), tint: v(new Color(1, 1, 1)), as: v(1) };
@@ -120,12 +126,12 @@ function initPost(r) {
   const W1 = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); W1.needsUpdate = true; P.white = W1; P.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); P.black.needsUpdate = true;
 }
 function sizePost(w, h, cfg) { // cfg: { ms, ao, bloom, shafts }
-  const P = POST; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (P.w === w && P.h === h && P.cfg.ms === cfg.ms) { P.cfg = cfg; return; } for (const t of P.all || []) { t.depthTexture?.dispose(); t.dispose(); } P.w = w; P.h = h; P.cfg = cfg; P.all = [];
+  const P = POST; if (!P.hdr) cfg = { ...cfg, ao: 0, bloom: 0, shafts: 0 }; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); if (P.w === w && P.h === h && P.cfg.ms === cfg.ms) { P.cfg = cfg; return; } for (const t of P.all || []) { t.depthTexture?.dispose(); t.dispose(); } P.w = w; P.h = h; P.cfg = cfg; P.all = [];
   const rt = (a, b, o = {}) => { const t = new THREE.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false, ...o }); P.all.push(t); return t; };
-  P.main = rt(w, h, { depthBuffer: true, samples: cfg.ms }); P.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); P.a0 = rt(w / 2, h / 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); P.a1 = rt(w / 2, h / 2); P.s0 = rt(w / 4, h / 4); P.b = []; for (let i = 1; i < 7; i++) P.b.push(rt(w >> i, h >> i));
+  P.main = rt(w, h, { depthBuffer: true, samples: cfg.ms, ...P.hdr ? {} : { type: THREE.UnsignedByteType, colorSpace: THREE.SRGBColorSpace } }); P.main.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); P.a0 = rt(w / 2, h / 2, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); P.a1 = rt(w / 2, h / 2); P.s0 = rt(w / 4, h / 4); P.b = []; for (let i = 1; i < 7; i++) P.b.push(rt(w >> i, h >> i));
 }
 function shoot(r, sc, cm, cfg, o) { // draw one view and develop it. o: { exposure, sun, zoom, tint, bloom }
-  const P = POST; r.setRenderTarget(P.main); r.render(sc, cm); const F = P.fU;
+  const P = POST; if (!P.hdr) cfg = P.cfg; r.setRenderTarget(P.main); r.render(sc, cm); const F = P.fU;
   F.tA.value = P.white; F.tB.value = F.tS.value = P.black; F.k.value.set(0, 0, 0, cfg.sharp ?? .35);
   if (cfg.ao) { P.aoU.tD.value = P.main.depthTexture; P.aoU.iP.value.copy(cm.projectionMatrixInverse); P.aoU.px.value.set(1 / P.w, 1 / P.h); P.aoU.pj.value = cm.projectionMatrix.elements[5] * .5; FSQ(r, P.ao, P.a0); P.blurU.t.value = P.a0.texture; P.blurU.px.value.set(1 / P.a0.width, 1 / P.a0.height); FSQ(r, P.blur, P.a1); F.tA.value = P.a1.texture; F.k.value.x = 1; }
   if (cfg.bloom) { let s = P.main.texture, sw = P.w, sh = P.h; P.b.forEach((b, i) => { P.dnU.t.value = s; P.dnU.px.value.set(.5 / sw * (i ? 1 : 1), .5 / sh); P.dnU.k.value = i ? 0 : 1.15; FSQ(r, P.dn, b); s = b.texture; sw = b.width; sh = b.height; }); const ac = r.autoClear; r.autoClear = false; for (let i = P.b.length - 1; i > 0; i--) { P.upU.t.value = P.b[i].texture; P.upU.px.value.set(1 / P.b[i].width, 1 / P.b[i].height); P.upU.k.value = .85; FSQ(r, P.up, P.b[i - 1]); } r.autoClear = ac; F.tB.value = P.b[0].texture; F.k.value.y = (o.bloom ?? 1) * .085; }
