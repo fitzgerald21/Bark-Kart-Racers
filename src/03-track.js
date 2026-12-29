@@ -57,7 +57,9 @@ const baseH = (x, z) => {
   const north = sstep(70, -110, z);
   return beach + inland * ((n - .35) * 26 * (.35 + north) + north * 9);
 };
-const rampY = (path, s) => { let y = 0; for (const r of RAMPS) if (r.path === path) { const d = s - r.s; if (d >= 0 && d <= r.len) { const t = d / r.len; y = r.h * t * t * (1.6 - .6 * t); } } return y; };
+// a rail you can see on the outside of every tight bend up in the air: that is where a slide would otherwise end in a fall
+function bendRails(min = .0125, pad = 16, not = () => false) { const S = MAIN.S, n = Math.round(pad / MAIN.ds); for (const sd of [-1, 1]) { const want = S.map(p => p.kind === 'p' && -p.ks * sd > min); S.forEach((p, i) => { if (p.kind !== 'p' || p.air || p.noSafe || p.gapL || p.gapR || not(p)) return; let on = false; for (let j = -n; j <= n && !on; j++) on = want[mod(i + j, MAIN.N)]; if (!on) return; if (sd < 0 && p.openL) { p.openL = false; p.wL = p.hw - .1; } else if (sd > 0 && p.openR) { p.openR = false; p.wR = p.hw - .1; } }); } }
+const rampY = (path, s, lat = 0) => { let y = 0; for (const r of RAMPS) if (r.path === path && (r.l0 === undefined || lat > r.l0 && lat < r.l1)) { const d = s - r.s; if (d >= 0 && d <= r.len) { const t = d / r.len; y = Math.max(y, r.h * t * t * (1.6 - .6 * t) * (r.l0 === undefined ? 1 : Math.min(1, (lat - r.l0) / .6, (r.l1 - lat) / .6))); } } return y; };
 const inS = (s, a, b) => a <= b ? s >= a && s <= b : s >= a || s <= b;
 function defineBay() {
 MAIN = finishMain(buildPath(TRACK_PTS, true)); WATER_Y = 0;
@@ -128,15 +130,15 @@ function project(path, x, z, hint, out) {
   const q = path.at(bi + (along >= 0 ? 1 : -1)), t = clamp(Math.abs(along) / path.ds);
   out.lat = dx * lerp(p.rx, q.rx, t) + dz * lerp(p.rz, q.rz, t);
   out.y = lerp(p.y, q.y, t); out.bank = lerp(p.bank, q.bank, t); out.hw = lerp(p.hw, q.hw, t);
-  out.wL = lerp(p.wL, q.wL, t); out.wR = lerp(p.wR, q.wR, t); out.gapL = p.gapL; out.gapR = p.gapR; out.openL = p.openL; out.openR = p.openR; out.mat = p.mat; out.kind = p.kind; out.air = !!p.air; out.ks = p.ks;
+  out.wL = lerp(p.wL, q.wL, t); out.wR = lerp(p.wR, q.wR, t); out.gapL = p.gapL; out.gapR = p.gapR; out.openL = p.openL; out.openR = p.openR; out.mat = p.mat; out.low = !!p.low; out.kind = p.kind; out.air = !!p.air; out.ks = p.ks;
   out.tx = lerp(p.tx, q.tx, t); out.tz = lerp(p.tz, q.tz, t); out.rx = -out.tz; out.rz = out.tx; out.dist2 = bd;
   return out;
 }
 // ground height under a projected point
 function groundAt(path, pr, x, z, under) { // under: dug in, so ramps pass overhead
-  const a = Math.abs(pr.lat), road = pr.y + clamp(pr.lat, -pr.hw - 1, pr.hw + 1) * pr.bank + (a < pr.hw + 1.2 && !under ? rampY(path, pr.s) : 0) + (TRK.dyn ? TRK.dyn(pr.s, pr.lat) : 0);
+  const a = Math.abs(pr.lat), road = pr.y + clamp(pr.lat, -pr.hw - 1, pr.hw + 1) * pr.bank + (a < pr.hw + 1.2 && !under ? rampY(path, pr.s, pr.lat) : 0) + (TRK.dyn ? TRK.dyn(pr.s, pr.lat) : 0);
   if (pr.air || (TRK.hole && a <= pr.hw + .8 && TRK.hole(pr.s, pr.lat))) return -140;
-  if (pr.kind !== 'r') return a <= pr.hw + .8 ? road : -140;
+  if (pr.kind !== 'r') { const o = a - pr.hw, open = TRK.edgy && pr.kind === 'p' && (pr.lat < 0 ? pr.openL : pr.openR); return o <= (open ? SHO : .8) ? road + (open && o > 0 ? .4 * Math.min(1, o / 1.1) : 0) : -140; }
   if (a <= pr.hw + .8) return road;
   if (!TER) { const t = TRK.slab ? TRK.slab(x, z, pr.y) : -99; return t < -50 ? -140 : t; }
   return lerp(road, terrainY(x, z), sstep(.8, 3.6, a - pr.hw));

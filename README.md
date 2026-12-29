@@ -17,6 +17,8 @@ Eight dogs, seven AI rivals, three laps, and four maps: Biscuit Bay, Counter Att
 | Pause | Pause button | Esc | Plus |
 | Menus | Tap | Arrows, Enter, Esc | Stick or d-pad, A, B |
 
+Golden bones on the road each make you a little faster, up to ten; a hit or a fall costs three. Tap Drift as you leave a ramp or a roadside wedge for a trick boost.
+
 You accelerate automatically. Choose slide pad, arrow buttons or tilt on the dog screen, or in Settings from the title screen or mid-race. For tilt steering, allow motion access and lock your screen rotation.
 
 ## Controllers and two players
