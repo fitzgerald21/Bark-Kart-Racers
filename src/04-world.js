@@ -189,4 +189,14 @@ function buildLandmarks() {
 }
 const _v = new V3(), _v2 = new V3();
 function buildBay() { buildSky(R3); buildWater(); buildTerrain(); buildRoad(); buildBarriers(); buildFlora(); buildLandmarks(); }
+// arrow boards on the outside of the sharp bends, for the maps in the air. They stand on the kerb, clear of any other road
+function turnSigns(bg, fg) {
+  const N = MAIN.N, spots = []; for (const sg of [-1, 1]) for (const [a, b] of runs(MAIN, p => p.ks * sg > .012 && !p.air)) {
+    let turn = 0; for (let i = a; i < b; i++) turn += Math.abs(MAIN.at(i).ks) * MAIN.ds; if (turn < .7) continue; const sd = -sg, n = clamp(Math.round((b - a) * MAIN.ds / 15), 2, 5);
+    for (let j = 0; j < n; j++) { const p = MAIN.at(Math.round(a + (j + .6) / (n + .2) * (b - a))), open = sd < 0 ? p.openL : p.openR, l = sd * ((open || p.kind !== 'r' ? p.hw + SHO : sd < 0 ? p.wL : p.wR) + .5), x = p.x + p.rx * l, z = p.z + p.rz * l, y = p.y + l * p.bank;
+      if (MAIN.S.some(q => { const d = Math.abs(q.i - p.i); return Math.min(d, N - d) > 14 && Math.hypot(q.x - x, q.z - z) < q.hw + 6 && Math.abs(q.y - y - 2) < 7; }) || (TRK.signOk && !TRK.signOk(x, y, z, p))) continue; spots.push({ x, y, z, p, sd }); } }
+  if (!spots.length) return; const map = canvasTex(256, 96, (x, W, H) => { x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = fg; x.lineWidth = 8; x.strokeRect(5, 5, W - 10, H - 10); x.lineWidth = 17; x.lineJoin = 'miter'; for (let i = 0; i < 3; i++) { const o = 40 + i * 70; x.beginPath(); x.moveTo(o, 22); x.lineTo(o + 28, H / 2); x.lineTo(o, H - 22); x.stroke(); } });
+  const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(6.4, 2.4), Mat({ map, side: THREE.DoubleSide, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .22 }), spots.length), o = new THREE.Object3D(); im.castShadow = true; world.add(im); o.rotation.order = 'YXZ';
+  spots.forEach(({ x, y, z, p, sd }, i) => { o.position.set(x, y + 2.7, z); o.rotation.set(0, p.yaw + (sd > 0 ? Math.PI / 2 : -Math.PI / 2), sd > 0 ? Math.PI : 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); for (const s of [-2.5, 2.5]) addStatic(Cy('#5f6675', .11, .11, 3.6, 6, x + p.tx * s, y + 1, z + p.tz * s), x, z); });
+}
 function flushStatic() { for (const [k, list] of cells) { const m = new THREE.Mesh(merge(list), WM[k.split('|')[0]]); m.castShadow = true; m.receiveShadow = true; world.add(m); } cells.clear(); }

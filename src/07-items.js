@@ -2,7 +2,7 @@
 const ITEMS = {
   bacon: { name: 'Bacon Zoomies', tip: 'A burst of speed', n: 1 }, bacon3: { name: 'Triple Zoomies', tip: 'Three bursts of speed', n: 3, base: 'bacon' },
   ball: { name: 'Tennis Ball', tip: 'Bounces off walls', n: 1 }, ball3: { name: 'Three Balls', tip: 'Three bouncing shots', n: 3, base: 'ball' },
-  frisbee: { name: 'Frisbee', tip: 'Chases the dog ahead', n: 1 }, puddle: { name: 'Whoopsie Puddle', tip: 'Drops behind you', n: 1 },
+  frisbee: { name: 'Frisbee', tip: 'Chases the dog ahead', n: 1 }, puddle: { name: 'Whoopsie Puddle', tip: 'Drops behind you, or throw it ahead', n: 1 },
   bark: { name: 'Big Bark', tip: 'Knocks out everyone nearby', n: 1 }, squirrel: { name: 'Squirrel!', tip: 'Runs down the leader', n: 1 },
   bath: { name: 'Bath Time', tip: 'Every rival gets a bath and shrinks', n: 1 }, collar: { name: 'Golden Collar', tip: 'Untouchable, and fast', n: 1 },
   mud: { name: 'Mud Shake', tip: 'Splatters everyone ahead', n: 1 }, cone: { name: 'Cone of Shame', tip: 'Blocks one hit', n: 1 },
