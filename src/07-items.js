@@ -6,7 +6,7 @@ const ITEMS = {
   bark: { name: 'Big Bark', tip: 'Knocks out everyone nearby', n: 1 }, squirrel: { name: 'Squirrel!', tip: 'Runs down the leader', n: 1 },
   bath: { name: 'Bath Time', tip: 'Every rival gets a bath and shrinks', n: 1 }, collar: { name: 'Golden Collar', tip: 'Untouchable, and fast', n: 1 },
   mud: { name: 'Mud Shake', tip: 'Splatters everyone ahead', n: 1 }, cone: { name: 'Cone of Shame', tip: 'Blocks one hit', n: 1 },
-  leash: { name: 'Leash', tip: 'Hooks the dog ahead and slings you past', n: 1 }, dig: { name: 'Dig!', tip: 'Tunnel under everything', n: 1 }, hydrant: { name: 'Hydrant', tip: 'A geyser that launches karts', n: 1 },
+  leash: { name: 'Leash', tip: 'Hooks the dog ahead and slings you past', n: 1 }, dig: { name: 'Dig!', tip: 'Nothing can hit you, then pop up with a boost', n: 1 }, hydrant: { name: 'Hydrant', tip: 'A geyser that launches karts', n: 1 },
   mail: { name: 'Mail Truck', tip: 'Hitch a ride and flatten the pack', n: 1 }, stink: { name: 'Stink Cloud', tip: 'Do not follow this dog', n: 1 }
 };
 //              1st 2nd 3rd 4th 5th 6th 7th 8th
